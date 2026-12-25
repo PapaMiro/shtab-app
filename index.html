@@ -36,7 +36,7 @@ main{display:grid;gap:12px;padding:0 14px 112px}
 .yes{background:var(--am);color:#231300}.no{background:rgba(255,255,255,.12)}.own{grid-column:1/-1;background:none!important;color:#ffd19a;min-height:40px!important}
 textarea{width:100%;min-height:96px;margin-top:14px;padding:12px;border-radius:12px;border:1px solid rgba(255,209,154,.5);background:rgba(0,0,0,.35);font-size:16px}
 #team{display:grid;grid-template-columns:repeat(3,1fr);padding:0;overflow:hidden}
-#team button{padding:16px 12px 15px;min-width:0;display:flex;flex-direction:column;justify-content:flex-start}#team button+button{border-left:1px solid var(--line)}
+#team button{padding:16px 12px 15px;min-width:0;display:flex;flex-direction:column;justify-content:flex-start}#team button{box-shadow:0 0 0 .5px var(--line)}#team[data-n='2']{grid-template-columns:1fr 1fr}
 #team b{display:block;font:500 14px/1.2 var(--head)}#team span{display:block;margin-top:7px;font-size:14px;line-height:1.3;color:var(--soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#team .busy{color:var(--am)}#team .you{color:var(--red)}
 #links{display:flex;gap:10px}#links>*{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:50px;border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-size:15px;text-align:center}#links b{color:var(--am);font-weight:600}
 #form{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bed) 30%)}
@@ -70,7 +70,7 @@ dialog ul{list-style:none;margin:12px 0 0;padding:0}dialog li{padding:14px 0;bor
 <dialog id="sheet" aria-labelledby="st"><button type="button" id="x" aria-label="Закрыть">×</button><h2 id="st"></h2><div id="sb"></div></dialog>
 <div id="say" role="status" hidden></div>
 <script>
-const $ = s => document.querySelector(s), D = {questions: [], inbox: [], areas: [], jobs: [], log: []};
+const $ = s => document.querySelector(s), D = {questions: [], inbox: [], areas: [], jobs: [], log: [], team: [['Claude', ''], ['Лу', ''], ['Повар', '']]};
 let writing = false, draft = '', sayT = 0;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const btn = (c, x, f) => { const b = el('button', c, x); b.type = 'button'; b.onclick = f; return b; };
@@ -96,7 +96,7 @@ function ask(){
   box.append(b);
 }
 function team(){
-  $('#team').replaceChildren(...[['Claude', 'Документы, расчёты, письма, сайты'], ['Лу', 'Дежурит и напоминает'], ['Повар', 'Меню, рецепты, корзина']].map(([n, role]) => {
+  $('#team').replaceChildren(...D.team.map(([n, role]) => {
     const mine = D.jobs.filter(j => j.to === n || j.from === n), live = D.jobs.filter(j => j.to === n && j.status !== 'готово'), you = live.some(j => j.status === 'нужен Сергей');
     const b = btn('', null, () => sheet(n, role, list([...mine].sort((a, b) => (a.status === 'готово') - (b.status === 'готово') || b.at - a.at).slice(0, 14).map(j => [j.title, j.status + (j.to === n ? ', поручил ' + j.from : ', выполняет ' + j.to), tone[j.status]]), 'Заданий нет.')));
     b.append(el('b', '', n), el('span', you ? 'you' : live.length ? 'busy' : '', you ? 'ждёт тебя' : live.length ? live[0].title : 'свободен')); if (n === 'Лу' && !live.length) b.lastChild.textContent = 'на посту'; return b; }));
@@ -200,6 +200,8 @@ function read(files){
     jobs.push({title: name(f.text), from: plain(field(f.text, 'От кого')).split(/[,(]/)[0].trim(), to: plain(field(f.text, 'Кому')).split(/[,(]/)[0].trim(), status: s, at: day(field(f.text, 'Дата')) + (parseInt(n) || 0)});
     const said = [...f.text.matchAll(/Сергей в приложении: «(.*)»/g)].pop(), q = [...f.text.matchAll(/\*\*Вопрос Сергею:\*\* *(.*)/g)].pop();
     if (s === 'нужен Сергей' || said) questions.push({id: f.path, text: q ? plain(q[1]) : name(f.text), from: jobs.at(-1).to, detail: plain((f.text.split('## Что сделать')[1] || '').replace(/^#+ /gm, '')).slice(0, 4000), answer: s === 'нужен Сергей' ? '' : said[1], createdAt: parseInt(n) || 0, closed: false}); }
+  const T = by('agenty/').map(f => { const m = f.text.match(/\*\*Роль[.:]\*\* *(.*)/); return [name(f.text), m ? plain(m[1]) : '']; }), rank = n => (['Claude', 'Лу', 'Повар'].indexOf(n) + 1) || 9;
+  D.team = T.sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0])); $('#team').dataset.n = D.team.length % 3 === 1 ? 2 : 3;
   D.jobs = jobs; D.questions = questions;
   D.areas = by('napravleniya/').filter(f => field(f.text, 'Цель')).map(f => { const id = f.path.split('/')[1].replace('.md', ''), k = ORDER.indexOf(id); return {id: IDS[id] || id, title: name(f.text).replace(/ дома$/, ''), lead: plain(field(f.text, 'Ведёт')), now: plain(field(f.text, 'Сейчас')), next: plain(field(f.text, 'Следующий шаг')), order: k < 0 ? 9 : k}; });
   D.inbox = [...(files.find(f => f.path === 'vhodyashchie.md') || {text: ''}).text.matchAll(/^- \[( |x|х)\] (\d\d\.\d\d\.\d{4}(?: \d\d:\d\d)?), [^:]*: (.*)$/gm)].map((m, i) => ({text: m[3], date: m[2], status: m[1] === ' ' ? 'new' : 'taken', createdAt: i}));
@@ -208,9 +210,9 @@ function load(force){ if (busy) return force ? busy.then(() => load(true)) : bus
 async function pull(force){
   const log = await api('/commits?sha=main&per_page=40', force || !tag ? {} : {headers: {'If-None-Match': tag}});
   if (log && log[0] && log[0].sha !== head){
-    const tree = await api('/git/trees/' + log[0].sha + '?recursive=1'), want = tree.tree.filter(f => f.type === 'blob' && (/^(zadaniya|napravleniya)\/[^/]+\.md$/.test(f.path) || f.path === 'vhodyashchie.md'));
+    const tree = await api('/git/trees/' + log[0].sha + '?recursive=1'), want = tree.tree.filter(f => f.type === 'blob' && (/^(zadaniya|napravleniya|agenty)\/[^/]+\.md$/.test(f.path) || f.path === 'vhodyashchie.md'));
     const files = await Promise.all(want.map(async f => { if (!seen.has(f.sha)) seen.set(f.sha, un64((await api('/git/blobs/' + f.sha)).content)); return {path: f.path, text: seen.get(f.sha)}; }));
-    read(files); D.log = log.map(c => { const m = c.commit.message.split('\n')[0], w = m.match(/^(Claude|Лу|Повар|Сергей)[: ]+(.*)$/), x = w ? w[2] : m; return {who: w ? w[1] : 'Штаб', text: x[0].toUpperCase() + x.slice(1), at: +new Date(c.commit.committer.date)}; }); head = log[0].sha;
+    read(files); D.log = log.map(c => { const m = c.commit.message.split('\n')[0], w = m.match(/^([A-ZА-ЯЁ][\wа-яё]{1,14}): +(.*)$/), x = w ? w[2] : m; return {who: w ? w[1] : 'Штаб', text: x[0].toUpperCase() + x.slice(1), at: +new Date(c.commit.committer.date)}; }); head = log[0].sha;
     for (const k of ['questions', 'jobs', 'inbox', 'areas']) draw[k]();
   }
   $('#sync').textContent = D.log[0] ? 'Последнее: ' + when(Math.max(...D.log.map(x => x.at))) : '';
