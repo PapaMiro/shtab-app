@@ -47,7 +47,7 @@ dialog ul{list-style:none;margin:12px 0 0;padding:0}dialog li{padding:14px 0;bor
 dialog li.go-in{padding:0}dialog li.go-in button{display:block;width:100%;padding:14px 26px 14px 0;min-height:52px;position:relative}dialog li.go-in button::after{content:'›';position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--ice);font-size:22px}
 .back{display:block;min-height:44px;padding-right:20px;color:var(--ice);font-weight:600}.dot{padding-left:16px;position:relative}.dot::before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--soft)}
 @media (min-width:820px){dialog{margin:auto;border-radius:22px;padding:30px 30px 34px}header{padding:22px 26px 0 34px}h1{font-size:25px}#sync{font-size:15px}#panel{left:34px;bottom:34px;width:410px}#panel::before{display:none}#names button{font-size:17px}#names small{font-size:14px}}
-.off{margin-left:20px;color:var(--soft)}.short,.short3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.short3{-webkit-line-clamp:3}
+.btns .opt{background:rgba(255,181,102,.2);color:#ffe3c2}.off{margin-left:20px;color:var(--soft)}.short,.short3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.short3{-webkit-line-clamp:3}
 </style>
 </head>
 <body>
@@ -85,23 +85,23 @@ const idea = (i, parent) => { const again = () => idea(i, parent), k = []; if (i
   sheet(i.title, STEP[i.step][0], ...k, list(rows, '')); };
 const job = (j, parent) => sub(parent, () => sheet(j.title, j.status + ', от ' + j.from + ' для ' + j.to, ...rich(j.text.replace(/^- \*\*(От кого|Кому|Дата|Статус):.*$/gm, ''))));
 const tone = {'готово': 'ok', 'новое': 'busy', 'взял': 'busy', 'нужен Сергей': 'you', 'Сергей ответил': 'busy'};
-let answering = false; const reply = async (q, v) => { if (answering) return false; answering = true; try { return await save(async () => { await edit(q.id, t => { if (!/^- \*\*Статус:\*\* нужен Сергей/m.test(t)) throw 0; return t.replace(/^- \*\*Статус:\*\*.*$/m, '- **Статус:** Сергей ответил').trimEnd() + '\n\n' + stamp() + ', Сергей в приложении: «' + v.replace(/\s+/g, ' ') + '»\n'; }, 'Сергей: ответ на вопрос'); await load(true); }, 'Ответ уже в штабе.'); } finally { answering = false; } };
+let answering = false; const reply = async (q, v) => { if (answering) return false; answering = true; try { return await save(async () => { if (picked === q.id) picked = null; await edit(q.id, t => { if (!/^- \*\*Статус:\*\* нужен Сергей/m.test(t)) throw 0; return t.replace(/^- \*\*Статус:\*\*.*$/m, '- **Статус:** Сергей ответил').trimEnd() + '\n\n' + stamp() + ', Сергей в приложении: «' + v.replace(/\s+/g, ' ') + '»\n'; }, 'Сергей: ответ на вопрос'); await load(true); }, 'Ответ уже в штабе.'); } finally { answering = false; } };
 const cap = t => t ? t[0].toUpperCase() + t.slice(1) : '', low = t => t ? t[0].toLowerCase() + t.slice(1) : '', LIGHT = {Claude: '#ff9d6b', Astra: '#7fe3b0', 'Лу': '#c0adff'};
 function ask(){
   const box = $('#ask'); if (focus || naming) return place(box); const all = D.questions.filter(q => !q.closed).sort((a, b) => a.createdAt - b.createdAt), wait = all.filter(q => !q.answer);
   if (writing && wait.some(q => q.id === writing) && box.querySelector('textarea')) return;
-  const q = wait.find(x => x.id === picked) || wait[0]; box.className = 'card' + (q ? ' warm' : ''); const past = all.filter(q => q.answer);
+  const q = wait.find(x => x.id === picked) || wait[0]; if (picked && (!q || q.id !== picked)){ picked = null; say('Тот вопрос уже закрыт.'); } box.className = 'card' + (q ? ' warm' : ''); const past = all.filter(q => q.answer);
   if (!q){ const gone = k => read0['off:' + k], off = k => btn('more off', 'Убрать со стола', () => { read0['off:' + k] = 1; keep(); ask(); say('Убрал. Найдёшь в меню «Мысли» и «Идеи».'); });
     const told = [...D.inbox].reverse().find(i => i.reply && !gone(hash(i.date + i.text))), fresh = !told && D.ideas.find(i => i.step === 'done' && !gone(i.id + hash(i.parts.sum)));
     if (told) box.replaceChildren(el('p', 'from', 'Ответ на твою мысль'), el('h2', 'short', told.text), el('p', 'tx short3', plain(told.reply.split('\n')[0])), btn('more', 'Читать ответ', () => thought(told, null)), off(hash(told.date + told.text)));
     else if (fresh) box.replaceChildren(el('p', 'from', 'Свежий итог'), el('h2', '', fresh.title), el('p', 'tx', cap(fresh.verdict)), btn('more', 'Открыть разбор', () => idea(fresh, null)), off(fresh.id + hash(fresh.parts.sum)));
     else box.replaceChildren(el('h2', '', 'Вопросов к тебе нет')); return size(); }
-  const f = el('p', 'from'); f.append(el('span', '', 'Вопрос от ' + (q.from || 'агентов')), el('span', '', wait.length > 1 ? 'ещё ' + (wait.length - 1) : ''));
-  box.replaceChildren(f, el('h2', '', q.text)); if (q.detail) box.append(btn('more', 'О чём речь', () => sheet(q.text, '', el('p', '', q.detail))));
+  const f = el('p', 'from'); f.append(el('span', '', 'Спрашивает ' + (q.from || 'штаб')), el('span', '', wait.length > 1 ? 'ещё ' + (wait.length - 1) : ''));
+  box.replaceChildren(f, el('h2', '', q.text)); if (q.detail) box.append(btn('more', 'О чём речь', () => sheet(q.text, '', ...rich(q.full.replace(/^- \*\*(От кого|Кому|Дата|Статус|Направление|Срок):.*$/gm, '').replace(/^[ \t>-]*\**(Вопрос Сергею|Варианты):?\**.*$/gm, '')))));
   const b = el('div', 'btns');
   if (writing === q.id){ const t = el('textarea'); t.value = draft; t.maxLength = 1000; t.setAttribute('aria-label', 'Твой ответ'); t.oninput = () => draft = t.value; box.append(t);
     b.append(btn('yes', 'Отправить', async () => { const v = t.value.trim(); if (v && await reply(q, v)){ writing = false; draft = ''; ask(); } }), btn('no', 'Отмена', () => { writing = false; ask(); })); setTimeout(() => t.focus()); }
-  else b.append(btn('yes', 'Да', () => reply(q, 'Да')), btn('no', 'Нет', () => reply(q, 'Нет')), btn('own', 'Ответить словами', () => { writing = q.id; draft = ''; ask(); }));
+  else b.append(...(q.opts.length > 1 ? q.opts.map(o => btn('wide opt', o, () => reply(q, o))) : [btn('yes', 'Да', () => reply(q, 'Да')), btn('no', 'Нет', () => reply(q, 'Нет'))]), btn('own', 'Ответить словами', () => { writing = q.id; draft = ''; ask(); }));
   box.append(b);
   size();
 }
@@ -265,8 +265,8 @@ function read(files){
   const by = p => files.filter(f => f.path.startsWith(p)), jobs = [], questions = [];
   for (const f of by('zadaniya/')){ const st = field(f.text, 'Статус'); if (!st) continue; const at = plain(field(f.text, 'Направление')), n = f.path.split('/')[1], s = ['нужен Сергей', 'Сергей ответил', 'готово', 'взял', 'новое'].find(x => st.startsWith(x)); if (!s) continue;
     jobs.push({title: name(f.text), from: plain(field(f.text, 'От кого')).split(/[,(]/)[0].trim(), to: plain(field(f.text, 'Кому')).split(/[,(]/)[0].trim(), status: s, at: day(field(f.text, 'Дата')) + (parseInt(n) || 0), text: f.text, where: at});
-    const said = [...f.text.matchAll(/Сергей в приложении: «(.*)»/g)].pop(), q = [...f.text.matchAll(/\*\*Вопрос Сергею:\*\* *(.*)/g)].pop();
-    if (s === 'нужен Сергей' || said) questions.push({id: f.path, where: at, text: q ? plain(q[1]) : name(f.text), from: jobs.at(-1).to, detail: plain((f.text.split('## Что сделать')[1] || '').replace(/^#+ /gm, '')).slice(0, 4000), answer: s === 'нужен Сергей' ? '' : said[1], createdAt: parseInt(n) || 0, closed: false}); }
+    const said = [...f.text.matchAll(/Сергей в приложении: «(.*)»/g)].pop(), q = [...f.text.matchAll(/^[ \t>-]*\**Вопрос Сергею:?\**:? *(\S.*)$/gm)].pop(), opts = ([...f.text.matchAll(/^[ \t>-]*\**Варианты:?\**:? *(\S.*)$/gm)].pop() || ['', ''])[1].split('|').map(x => plain(x)).filter(Boolean).slice(0, 6);
+    if (s === 'нужен Сергей' || said) questions.push({id: f.path, opts, full: f.text, where: at, text: q ? plain(q[1]) : name(f.text), from: jobs.at(-1).to, detail: plain((f.text.split('## Что сделать')[1] || '').replace(/^#+ /gm, '')).slice(0, 4000), answer: s === 'нужен Сергей' ? '' : said[1], createdAt: parseInt(n) || 0, closed: false}); }
   const T = by('agenty/').map(f => { const m = f.text.match(/\*\*Роль[.:]\*\* *(.*)/); return [name(f.text), m ? plain(m[1]) : '']; }), rank = n => (['Claude', 'Astra', 'Лу', 'Повар'].indexOf(n) + 1) || 9;
   D.team = T.sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0])); 
   D.jobs = jobs; D.questions = questions;
