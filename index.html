@@ -55,6 +55,9 @@ dialog ul{list-style:none;margin:12px 0 0;padding:0}dialog li{padding:14px 0;bor
  main{position:absolute;left:0;right:0;bottom:0;grid-template-columns:min(29vw,390px) min(29vw,390px);justify-content:space-between;align-items:end;padding:0 34px 40px;pointer-events:none}main>*{pointer-events:auto}#side{display:grid;gap:12px}#form{left:50%;right:auto;transform:translateX(-50%);width:min(calc(100vw - 2*min(29vw,390px) - 116px),560px);padding:0 0 40px;background:none}}
 @media (min-width:820px) and (max-width:1120px){main{grid-template-columns:300px 300px;gap:16px;padding-bottom:112px}#form{width:calc(100vw - 68px);padding-bottom:30px}#form div{max-width:none}}
 @media (max-width:819px){#side{display:contents}}
+.tag{min-height:44px;display:flex;align-items:flex-end}.tag.r{justify-content:flex-end}
+dialog li.go-in{padding:0}dialog li.go-in button{display:block;width:100%;padding:14px 26px 14px 0;min-height:52px;position:relative}dialog li.go-in button::after{content:'›';position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--ice);font-size:22px}
+.back{display:block;min-height:44px;padding-right:20px;color:var(--ice);font-weight:600}.dot{padding-left:16px;position:relative}.dot::before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--soft)}.verdict{margin:8px 0 0;color:#e6d8c5}
 </style>
 </head>
 <body>
@@ -70,23 +73,34 @@ dialog ul{list-style:none;margin:12px 0 0;padding:0}dialog li{padding:14px 0;bor
 <dialog id="sheet" aria-labelledby="st"><button type="button" id="x" aria-label="Закрыть">×</button><h2 id="st"></h2><div id="sb"></div></dialog>
 <div id="say" role="status" hidden></div>
 <script>
-const $ = s => document.querySelector(s), D = {questions: [], inbox: [], areas: [], jobs: [], log: [], team: [['Claude', ''], ['Лу', ''], ['Повар', '']]};
+const $ = s => document.querySelector(s), D = {questions: [], ideas: [], inbox: [], areas: [], jobs: [], log: [], team: [['Claude', ''], ['Лу', ''], ['Повар', '']]};
 let writing = false, draft = '', sayT = 0;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const btn = (c, x, f) => { const b = el('button', c, x); b.type = 'button'; b.onclick = f; return b; };
 const when = ms => { if (!ms) return ''; const d = new Date(ms), t = d.toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'}); return d.toDateString() === new Date().toDateString() ? 'сегодня в ' + t : d.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long'}) + ' в ' + t; };
 const say = t => { $('#say').textContent = t; $('#say').hidden = false; clearTimeout(sayT); sayT = setTimeout(() => $('#say').hidden = true, 4000); };
 const save = async (job, ok) => { try { await job(); if (ok) say(ok); return true; } catch (e) { say(e.code === 401 || e.code === 403 ? 'Ключ не подходит или закончился. Подключи новый.' : 'Не сохранилось. Проверь интернет и попробуй ещё раз.'); return false; } };
-const sheet = (title, lead, ...kids) => { $('#st').textContent = title; $('#sb').replaceChildren(...(lead ? [el('p', 'lead', lead)] : []), ...kids); $('#sheet').showModal(); $('#sheet').scrollTop = 0; };
+let up = null; const sub = (parent, open) => { up = parent; open(); };
+const sheet = (title, lead, ...kids) => { const b = up; up = null; $('#st').textContent = title; $('#sb').replaceChildren(...(b ? [btn('back', '‹ Назад', b)] : []), ...(lead ? [el('p', 'lead', lead)] : []), ...kids); if (!$('#sheet').open) $('#sheet').showModal(); $('#sheet').scrollTop = 0; };
 $('#x').onclick = () => $('#sheet').close(); $('#sheet').onclick = e => { if (e.target === $('#sheet')) $('#sheet').close(); };
-const list = (rows, empty) => { if (!rows.length) return el('p', '', empty); const u = el('ul'); rows.forEach(([a, b, c]) => { const li = el('li', '', a); li.append(el('small', c, b)); u.append(li); }); return u; };
+const list = (rows, empty) => { if (!rows.length) return el('p', '', empty); const u = el('ul'); rows.forEach(([a, b, c, go]) => { const li = el('li', go ? 'go-in' : ''), k = go ? btn('', a, go) : li; if (!go) li.textContent = a; k.append(el('small', c, b)); if (go) li.append(k); u.append(li); }); return u; };
+const rich = t => { const out = []; for (const raw of t.replace(/^# .*$/m, '').split('\n')){ const l = raw.trim(); if (!l || /^\|?[\s:|-]+\|?$/.test(l)) continue; const h = l.match(/^#{2,4} (.*)/), i = l.match(/^(?:[-*]|\d+\.) (.*)/);
+  const e = h ? el('h3') : el('p', i ? 'dot' : ''), src = (h ? h[1] : i ? i[1] : l.replace(/^\||\|$/g, '').replace(/\s*\|\s*/g, ' · ').replace(/^> ?/, '')); let at = 0;
+  for (const m of src.matchAll(/\[([^\]]*)\]\((https:\/\/[^)\s]+)\)/g)){ e.append(plain(src.slice(at, m.index), 1)); const a = el('a', '', m[1]); a.href = m[2]; a.target = '_blank'; a.rel = 'noopener noreferrer'; e.append(a); at = m.index + m[0].length; } e.append(plain(src.slice(at), 1)); out.push(e); } return out; };
+/* ИДЕИ. Итог показываем, только если он правда записан в idei/ */
+const STEP = {done: ['итог готов', 'ok'], talk: ['Astra и Claude спорят', 'busy'], eval: ['оценивают', 'busy'], wait: ['ждёт разбора', 'busy']};
+const ideas = () => sheet('Идеи', '', list(D.ideas.map(i => [i.title, STEP[i.step][0] + (i.verdict ? ': ' + i.verdict : ''), STEP[i.step][1], () => sub(ideas, () => idea(i, ideas))]), 'Идей пока нет. Вкинь первую в строку внизу.'));
+const idea = (i, parent) => { const again = () => sub(parent, () => idea(i, parent)), k = []; if (i.said) k.push(el('h3', '', 'Твоими словами'), el('p', '', i.said)); if (i.verdict) k.push(el('h3', '', 'Вердикт'), el('p', '', i.verdict[0].toUpperCase() + i.verdict.slice(1)));
+  const rows = [['sum', 'Итог от Лу'], ['astra', 'Оценка Astra'], ['claude', 'Оценка Claude'], ['spor', 'О чём спорили'], ['lu', 'Мысли Лу']].map(([p, n]) => [n, i.parts[p] ? 'открыть' : 'ещё нет', i.parts[p] ? 'ok' : '', i.parts[p] ? () => sub(again, () => sheet(n, i.title, ...rich(i.parts[p]))) : null]);
+  sheet(i.title, STEP[i.step][0], ...k, list(rows, '')); };
+const job = (j, parent) => sub(parent, () => sheet(j.title, j.status + ', от ' + j.from + ' для ' + j.to, ...rich(j.text.replace(/^- \*\*(От кого|Кому|Дата|Статус):.*$/gm, ''))));
 const tone = {'готово': 'ok', 'новое': 'busy', 'взял': 'busy', 'нужен Сергей': 'you', 'Сергей ответил': 'busy'};
 let answering = false; const reply = async (q, v) => { if (answering) return false; answering = true; try { return await save(async () => { await edit(q.id, t => { if (!/^- \*\*Статус:\*\* нужен Сергей/m.test(t)) throw 0; return t.replace(/^- \*\*Статус:\*\*.*$/m, '- **Статус:** Сергей ответил').trimEnd() + '\n\n' + stamp() + ', Сергей в приложении: «' + v.replace(/\s+/g, ' ') + '»\n'; }, 'Сергей: ответ на вопрос'); await load(true); }, 'Ответ уже в штабе.'); } finally { answering = false; } };
 function ask(){
   const box = $('#ask'), all = D.questions.filter(q => !q.closed).sort((a, b) => a.createdAt - b.createdAt), wait = all.filter(q => !q.answer);
   if (writing && wait.some(q => q.id === writing) && box.querySelector('textarea')) return;
   const q = wait[0], past = all.filter(q => q.answer);
-  if (!q){ box.replaceChildren(el('h2', '', 'Вопросов к тебе нет')); if (past.length) box.append(btn('more', 'Твои последние ответы', () => sheet('Твои ответы', '', list(past.map(p => [p.text, p.answer, 'ok']), '')))); return; }
+  if (!q){ const fresh = D.ideas.find(i => i.step === 'done'); box.replaceChildren(...(fresh ? [el('p', 'from', 'Вопросов нет. Готов итог'), el('h2', '', fresh.title), el('p', 'verdict', fresh.verdict[0] ? fresh.verdict[0].toUpperCase() + fresh.verdict.slice(1) : ''), btn('go', 'Открыть', () => idea(fresh, null))] : [el('h2', '', 'Вопросов к тебе нет')])); if (past.length) box.append(btn('more', 'Твои последние ответы', () => sheet('Твои ответы', '', list(past.map(p => [p.text, p.answer, 'ok']), '')))); return; }
   const f = el('p', 'from'); f.append(el('span', '', 'Вопрос от ' + (q.from || 'агентов')), el('span', '', wait.length > 1 ? 'ещё ' + (wait.length - 1) : ''));
   box.replaceChildren(f, el('h2', '', q.text)); if (q.detail) box.append(btn('more', 'О чём речь', () => sheet(q.text, '', el('p', '', q.detail))));
   const b = el('div', 'btns');
@@ -98,12 +112,13 @@ function ask(){
 function team(){
   $('#team').replaceChildren(...D.team.map(([n, role]) => {
     const mine = D.jobs.filter(j => j.to === n || j.from === n), live = D.jobs.filter(j => j.to === n && j.status !== 'готово'), you = live.some(j => j.status === 'нужен Сергей');
-    const b = btn('', null, () => sheet(n, role, list([...mine].sort((a, b) => (a.status === 'готово') - (b.status === 'готово') || b.at - a.at).slice(0, 14).map(j => [j.title, j.status + (j.to === n ? ', поручил ' + j.from : ', выполняет ' + j.to), tone[j.status]]), 'Заданий нет.')));
+    const show = () => sheet(n, role, list([...mine].sort((a, b) => (a.status === 'готово') - (b.status === 'готово') || b.at - a.at).slice(0, 14).map(j => [j.title, j.status + (j.to === n ? ', поручил ' + j.from : ', выполняет ' + j.to), tone[j.status], () => job(j, show)]), 'Заданий нет.')), b = btn('', null, show);
     b.append(el('b', '', n), el('span', you ? 'you' : live.length ? 'busy' : '', you ? 'ждёт тебя' : live.length ? live[0].title : 'свободен')); if (n === 'Лу' && !live.length) b.lastChild.textContent = 'на посту'; return b; }));
 }
 const draw = {questions: ask, jobs: team, log(){}, inbox(){ const n = D.inbox.filter(i => i.status === 'new').length; $('#mind').replaceChildren('Мысли', ...(n ? [el('b', '', n)] : [])); }, areas: tags,
 };
-$('#mind').onclick = () => sheet('Твои мысли', 'Всё, что ты вкинул, и что с этим стало.', list([...D.inbox].sort((a, b) => b.createdAt - a.createdAt).map(i => [i.text, i.status === 'new' ? 'ждёт разбора, ' + i.date : 'разобрано, ' + i.date, i.status === 'new' ? 'busy' : 'ok']), 'Пока пусто. Напиши или наговори что угодно в строку внизу.'));
+const mind = () => sheet('Твои мысли', 'Всё, что ты вкинул, и что с этим стало.', list([...D.inbox].sort((a, b) => b.createdAt - a.createdAt).map(i => [i.text, (i.idea ? STEP[i.idea.step][0] : i.status === 'new' ? 'ждёт разбора' : 'разобрано') + ', ' + i.date, i.status === 'new' ? 'busy' : 'ok', i.idea ? () => sub(mind, () => idea(i.idea, mind)) : null]), 'Пока пусто. Напиши или наговори что угодно в строку внизу.'));
+$('#mind').onclick = mind;
 $('#form').onsubmit = async e => { e.preventDefault(); const i = $('#text'), text = i.value.trim(), b = $('#form button'); if (!text || b.disabled) return; b.disabled = true; b.textContent = '…';
   if (await save(async () => { await edit('vhodyashchie.md', t => t.trimEnd() + '\n\n- [ ] ' + stamp() + ', Сергей: ' + text.replace(/\s+/g, ' ') + '\n', 'Сергей: новая мысль'); await load(true); }, 'Мысль в штабе.')){ i.value = ''; i.blur(); pulse = 1; } b.disabled = false; b.textContent = 'В штаб'; };
 
@@ -163,7 +178,7 @@ function frame(now){
 function tags(){
   const box = $('#tags'); box.replaceChildren(); tagBox = []; if (!W) return; const order = ['dom', 'idei', 'kuhnya', 'ng'];
   [...D.areas].sort((a, b) => (order.indexOf(a.id) + 1 || 9) - (order.indexOf(b.id) + 1 || 9)).slice(0, 6).forEach((a, i) => { const left = i % 2 === 0, row = i >> 1;
-    const b = btn('tag' + (left ? '' : ' r'), a.title, () => { const k = [el('p', '', a.now || '')]; if (a.next) k.push(el('h3', '', 'Дальше'), el('p', '', a.next)); sheet(a.title, 'Ведёт ' + a.lead, ...k); });
+    const b = btn('tag' + (left ? '' : ' r'), a.title, () => { if (a.id === 'idei') return ideas(); const k = [el('p', '', a.now || '')]; if (a.next) k.push(el('h3', '', 'Дальше'), el('p', '', a.next)); sheet(a.title, 'Ведёт ' + a.lead, ...k); });
     const m = big ? Math.max(40, cx - R * 1.75) : 16; b.style[left ? 'left' : 'right'] = m + 'px'; b.style.top = Math.round(big ? cy - R * 1.12 + row * R * .52 : H * .135 + row * H * .1) + 'px'; box.append(b);
     const r = b.getBoundingClientRect(); tagBox.push({id: a.id, left, x: left ? r.right : r.left, y: b.offsetTop + b.offsetHeight - .5}); });
 }
@@ -190,27 +205,30 @@ async function edit(path, change, message){ // если кто-то записа
   for (let i = 0; ; i++){ const f = await api('/contents/' + path + '?ref=main&t=' + Date.now()); try { await api('/contents/' + path, {method: 'PUT', body: JSON.stringify({message, branch: 'main', sha: f.sha, content: to64(change(un64(f.content)))})}); return; } catch (e) { if (e.code !== 409 || i > 3) throw e; await new Promise(r => setTimeout(r, 400 * (i + 1))); } }
 }
 const field = (t, n) => { const m = t.match(new RegExp('^- \\*\\*' + n + ':\\*\\* *(.*)$', 'm')); return m ? m[1].trim() : ''; };
-const plain = t => t.replace(/`([^`]*)`/g, '$1').replace(/\*\*([^*]*)\*\*/g, '$1').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim();
+const plain = (t, keep) => (x => keep ? x : x.trim())(t.replace(/`([^`]*)`/g, '$1').replace(/\*\*([^*]*)\*\*/g, '$1').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1'));
 const name = t => plain((t.match(/^# (.*)$/m) || ['', 'Без названия'])[1]);
 const day = d => { const m = d.match(/(\d\d)\.(\d\d)\.(\d{4})/); return m ? +new Date(+m[3], m[2] - 1, +m[1]) : 0; };
 const IDS = {'novyy-god': 'ng'}, ORDER = ['dom', 'novyy-god', 'kuhnya', 'idei'];
 function read(files){
   const by = p => files.filter(f => f.path.startsWith(p)), jobs = [], questions = [];
   for (const f of by('zadaniya/')){ const st = field(f.text, 'Статус'); if (!st) continue; const n = f.path.split('/')[1], s = ['нужен Сергей', 'Сергей ответил', 'готово', 'взял', 'новое'].find(x => st.startsWith(x)); if (!s) continue;
-    jobs.push({title: name(f.text), from: plain(field(f.text, 'От кого')).split(/[,(]/)[0].trim(), to: plain(field(f.text, 'Кому')).split(/[,(]/)[0].trim(), status: s, at: day(field(f.text, 'Дата')) + (parseInt(n) || 0)});
+    jobs.push({title: name(f.text), from: plain(field(f.text, 'От кого')).split(/[,(]/)[0].trim(), to: plain(field(f.text, 'Кому')).split(/[,(]/)[0].trim(), status: s, at: day(field(f.text, 'Дата')) + (parseInt(n) || 0), text: f.text});
     const said = [...f.text.matchAll(/Сергей в приложении: «(.*)»/g)].pop(), q = [...f.text.matchAll(/\*\*Вопрос Сергею:\*\* *(.*)/g)].pop();
     if (s === 'нужен Сергей' || said) questions.push({id: f.path, text: q ? plain(q[1]) : name(f.text), from: jobs.at(-1).to, detail: plain((f.text.split('## Что сделать')[1] || '').replace(/^#+ /gm, '')).slice(0, 4000), answer: s === 'нужен Сергей' ? '' : said[1], createdAt: parseInt(n) || 0, closed: false}); }
-  const T = by('agenty/').map(f => { const m = f.text.match(/\*\*Роль[.:]\*\* *(.*)/); return [name(f.text), m ? plain(m[1]) : '']; }), rank = n => (['Claude', 'Лу', 'Повар'].indexOf(n) + 1) || 9;
+  const T = by('agenty/').map(f => { const m = f.text.match(/\*\*Роль[.:]\*\* *(.*)/); return [name(f.text), m ? plain(m[1]) : '']; }), rank = n => (['Claude', 'Astra', 'Лу', 'Повар'].indexOf(n) + 1) || 9;
   D.team = T.sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0])); $('#team').dataset.n = D.team.length % 3 === 1 ? 2 : 3;
   D.jobs = jobs; D.questions = questions;
   D.areas = by('napravleniya/').filter(f => field(f.text, 'Цель')).map(f => { const id = f.path.split('/')[1].replace('.md', ''), k = ORDER.indexOf(id); return {id: IDS[id] || id, title: name(f.text).replace(/ дома$/, ''), lead: plain(field(f.text, 'Ведёт')), now: plain(field(f.text, 'Сейчас')), next: plain(field(f.text, 'Следующий шаг')), order: k < 0 ? 9 : k}; });
-  D.inbox = [...(files.find(f => f.path === 'vhodyashchie.md') || {text: ''}).text.matchAll(/^- \[( |x|х)\] (\d\d\.\d\d\.\d{4}(?: \d\d:\d\d)?), [^:]*: (.*)$/gm)].map((m, i) => ({text: m[3], date: m[2], status: m[1] === ' ' ? 'new' : 'taken', createdAt: i}));
+  const I = {}; for (const f of by('idei/')){ const m = f.path.match(/^idei\/(.+?)(?:-(astra|claude|lu|spor))?\.md$/); if (!m || /^(README|mysli)$/.test(m[1])) continue; ((I[m[1]] ||= {})[m[2] || 'sum']) = f.text; }
+  const idOf = {}; D.ideas = Object.entries(I).map(([id, p]) => { const t = p.sum || p.astra || p.claude || p.lu || p.spor, v = ((p.sum || '').match(/(?:\*\*|## )Вердикт[^:\n]*: *\**([^*\n]+)/) || [])[1];
+    return idOf[id] = {id, title: name(t).replace(/ — .*$/, '').replace(/^Идея: /, ''), parts: p, verdict: v ? plain(v).replace(/\.$/, '') : '', said: '', step: p.sum ? 'done' : p.spor ? 'talk' : 'eval'}; });
+  D.inbox = [...(files.find(f => f.path === 'vhodyashchie.md') || {text: ''}).text.matchAll(/^- \[( |x|х)\] (\d\d\.\d\d\.\d{4}(?: \d\d:\d\d)?), [^:]*: (.*)((?:\n[ \t]+\S.*)*)/gm)].map((m, i) => { const l = m[4].match(/idei\/(.+?)(?:-(?:astra|claude|lu|spor))?\.md/), d = l && idOf[l[1]] || null; if (d) d.said = m[3]; return {text: m[3], date: m[2], idea: d, status: m[1] === ' ' ? 'new' : 'taken', createdAt: i}; });
 }
 function load(force){ if (busy) return force ? busy.then(() => load(true)) : busy; return busy = pull(force).finally(() => busy = null); }
 async function pull(force){
   const log = await api('/commits?sha=main&per_page=40', force || !tag ? {} : {headers: {'If-None-Match': tag}});
   if (log && log[0] && log[0].sha !== head){
-    const tree = await api('/git/trees/' + log[0].sha + '?recursive=1'), want = tree.tree.filter(f => f.type === 'blob' && (/^(zadaniya|napravleniya|agenty)\/[^/]+\.md$/.test(f.path) || f.path === 'vhodyashchie.md'));
+    const tree = await api('/git/trees/' + log[0].sha + '?recursive=1'), want = tree.tree.filter(f => f.type === 'blob' && (/^(zadaniya|napravleniya|agenty|idei)\/[^/]+\.md$/.test(f.path) || f.path === 'vhodyashchie.md'));
     const files = await Promise.all(want.map(async f => { if (!seen.has(f.sha)) seen.set(f.sha, un64((await api('/git/blobs/' + f.sha)).content)); return {path: f.path, text: seen.get(f.sha)}; }));
     read(files); D.log = log.map(c => { const m = c.commit.message.split('\n')[0], w = m.match(/^([A-ZА-ЯЁ][\wа-яё]{1,14}): +(.*)$/), x = w ? w[2] : m; return {who: w ? w[1] : 'Штаб', text: x[0].toUpperCase() + x.slice(1), at: +new Date(c.commit.committer.date)}; }); head = log[0].sha;
     for (const k of ['questions', 'jobs', 'inbox', 'areas']) draw[k]();
