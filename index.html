@@ -81,7 +81,7 @@ const sheet = (title, lead, ...kids) => { $('#st').textContent = title; $('#sb')
 $('#x').onclick = () => $('#sheet').close(); $('#sheet').onclick = e => { if (e.target === $('#sheet')) $('#sheet').close(); };
 const list = (rows, empty) => { if (!rows.length) return el('p', '', empty); const u = el('ul'); rows.forEach(([a, b, c]) => { const li = el('li', '', a); li.append(el('small', c, b)); u.append(li); }); return u; };
 const tone = {'готово': 'ok', 'новое': 'busy', 'взял': 'busy', 'нужен Сергей': 'you', 'Сергей ответил': 'busy'};
-const reply = (q, v) => save(async () => { await edit(q.id, t => { if (!/^- \*\*Статус:\*\* нужен Сергей/m.test(t)) throw 0; return t.replace(/^- \*\*Статус:\*\*.*$/m, '- **Статус:** Сергей ответил').trimEnd() + '\n\n' + stamp() + ', Сергей в приложении: «' + v.replace(/\s+/g, ' ') + '»\n'; }, 'Сергей: ответ на вопрос'); await load(true); }, 'Ответ уже в штабе.');
+let answering = false; const reply = async (q, v) => { if (answering) return false; answering = true; try { return await save(async () => { await edit(q.id, t => { if (!/^- \*\*Статус:\*\* нужен Сергей/m.test(t)) throw 0; return t.replace(/^- \*\*Статус:\*\*.*$/m, '- **Статус:** Сергей ответил').trimEnd() + '\n\n' + stamp() + ', Сергей в приложении: «' + v.replace(/\s+/g, ' ') + '»\n'; }, 'Сергей: ответ на вопрос'); await load(true); }, 'Ответ уже в штабе.'); } finally { answering = false; } };
 function ask(){
   const box = $('#ask'), all = D.questions.filter(q => !q.closed).sort((a, b) => a.createdAt - b.createdAt), wait = all.filter(q => !q.answer);
   if (writing && wait.some(q => q.id === writing) && box.querySelector('textarea')) return;
@@ -104,8 +104,8 @@ function team(){
 const draw = {questions: ask, jobs: team, log(){}, inbox(){ const n = D.inbox.filter(i => i.status === 'new').length; $('#mind').replaceChildren('Мысли', ...(n ? [el('b', '', n)] : [])); }, areas: tags,
 };
 $('#mind').onclick = () => sheet('Твои мысли', 'Всё, что ты вкинул, и что с этим стало.', list([...D.inbox].sort((a, b) => b.createdAt - a.createdAt).map(i => [i.text, i.status === 'new' ? 'ждёт разбора, ' + i.date : 'разобрано, ' + i.date, i.status === 'new' ? 'busy' : 'ok']), 'Пока пусто. Напиши или наговори что угодно в строку внизу.'));
-$('#form').onsubmit = async e => { e.preventDefault(); const i = $('#text'), text = i.value.trim(); if (!text) return;
-  if (await save(async () => { await edit('vhodyashchie.md', t => t.trimEnd() + '\n\n- [ ] ' + stamp() + ', Сергей: ' + text.replace(/\s+/g, ' ') + '\n', 'Сергей: новая мысль'); await load(true); }, 'Мысль в штабе.')){ i.value = ''; i.blur(); pulse = 1; } };
+$('#form').onsubmit = async e => { e.preventDefault(); const i = $('#text'), text = i.value.trim(), b = $('#form button'); if (!text || b.disabled) return; b.disabled = true; b.textContent = '…';
+  if (await save(async () => { await edit('vhodyashchie.md', t => t.trimEnd() + '\n\n- [ ] ' + stamp() + ', Сергей: ' + text.replace(/\s+/g, ' ') + '\n', 'Сергей: новая мысль'); await load(true); }, 'Мысль в штабе.')){ i.value = ''; i.blur(); pulse = 1; } b.disabled = false; b.textContent = 'В штаб'; };
 
 /* КОМНАТА И ГОЛОГРАММА. Дом рисуется линиями каждый кадр, его можно крутить */
 const cv = $('#stage'), g = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
