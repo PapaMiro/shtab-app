@@ -36,7 +36,7 @@ header div:last-child{display:flex;gap:8px}header button{width:44px;height:44px;
 .btns .yes{background:#f1f3f4;color:#111416}.btns .own{grid-column:1/-1;background:none;color:#cfdbe3;min-height:40px}.btns .wide{grid-column:1/-1}
 textarea,.field{width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(168,220,238,.35);background:rgba(0,0,0,.35);font-size:16px}textarea{min-height:92px}
 .home{color:var(--ice);min-height:44px;margin:-8px 0 -4px;padding-right:18px}
-#dial{display:block;width:calc(100% + 28px);margin:-4px -14px -6px;height:88px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}#dial:focus-visible{outline-offset:-4px}.card{transition:opacity .22s}.turn .card{opacity:0;pointer-events:none}
+#dial{display:block;width:calc(100% + 28px);margin:-4px -14px -6px;height:88px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}#dial:focus-visible{outline-offset:-4px}.nokey #dial,.nokey #form,.nokey #names,.nokey #desk,.nokey header div:last-child{visibility:hidden}.card{transition:opacity .22s}.turn .card{opacity:0;pointer-events:none}
 #team{display:flex;gap:2px 16px;flex-wrap:wrap;padding:0 4px}#team button{font-size:14px;color:#c3d0d7;min-height:32px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#team i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}#team .you{color:var(--warm)}
 #form{display:flex;border-radius:18px;background:rgba(24,31,39,.94);border:1px solid rgba(168,220,238,.28)}#form:focus-within{border-color:var(--ice)}
 #form input{flex:1;min-width:0;height:54px;padding:0 18px;font-size:16px;outline:0;border:0;background:none}#form input::placeholder{color:#b1c0c8}#form button{padding:0 18px;color:var(--ice);font-weight:400}
@@ -93,7 +93,7 @@ const tone = {'готово': 'ok', 'новое': 'busy', 'взял': 'busy', '�
 let answering = false; const reply = async (q, v) => { if (answering) return false; answering = true; try { return await save(async () => { if (picked === q.id) picked = null; await edit(q.id, t => { if (!/^- \*\*Статус:\*\* нужен Сергей/m.test(t)) throw 0; return t.replace(/^- \*\*Статус:\*\*.*$/m, '- **Статус:** Сергей ответил').trimEnd() + '\n\n' + stamp() + ', Сергей в приложении: «' + v.replace(/\s+/g, ' ') + '»\n'; }, 'Сергей: ответ на вопрос'); await load(true); }, 'Ответ уже в штабе.'); } finally { answering = false; } };
 const cap = t => t ? t[0].toUpperCase() + t.slice(1) : '', low = t => t ? t[0].toLowerCase() + t.slice(1) : '', LIGHT = {Claude: '#ff9d6b', Astra: '#7fe3b0', 'Лу': '#c0adff'};
 function ask(){
-  const box = $('#ask'); if (sending) return route(box); if (naming || (focus && !picked)) return place(box); if (mode === 'space' && !picked) return spot(box); const all = D.questions.filter(q => !q.closed).sort((a, b) => a.createdAt - b.createdAt), wait = all.filter(q => !q.answer);
+  const box = $('#ask'); if (D.off){ const b = el('div', 'btns'); b.append(btn('yes wide', 'Подключить', () => setup())); box.className = 'card'; box.replaceChildren(el('h2', '', 'Штаб не подключён'), el('p', 'tx', 'Твои темы и дела на месте. Этому устройству нужен ключ, один раз.'), b); return size(); } if (sending) return route(box); if (naming || (focus && !picked)) return place(box); if (mode === 'space' && !picked) return spot(box); const all = D.questions.filter(q => !q.closed).sort((a, b) => a.createdAt - b.createdAt), wait = all.filter(q => !q.answer);
   if (writing && wait.some(q => q.id === writing) && box.querySelector('textarea')) return;
   const q = wait.find(x => x.id === picked) || wait[0]; if (picked && (!q || q.id !== picked)){ picked = null; say('Тот вопрос уже закрыт.'); } box.className = 'card' + (q ? ' warm' : ''); const past = all.filter(q => q.answer);
   if (!q){ const gone = k => read0['off:' + k], off = k => btn('more off', 'Убрать со стола', () => { read0['off:' + k] = 1; keep(); ask(); team(); say('Убрал. Найдёшь в меню «Мысли» и «Идеи».'); });
@@ -408,13 +408,13 @@ function setup(note){
   const i = el('input', 'key'); i.type = 'password'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Ключ GitHub'); i.placeholder = 'github_pat_…'; const er = el('p', 'err', note || '');
   const b = btn('go', 'Подключить', async () => { const k = i.value.trim(); if (!k) return; b.disabled = true; er.textContent = 'Проверяю…';
     try { if (!k.startsWith('github_pat_')) throw Object.assign(new Error(), {code: 1}); const r = await api('', {}, k); if (!r.private) throw Object.assign(new Error(), {code: 2}); if (!r.permissions || !r.permissions.push) throw Object.assign(new Error(), {code: 3});
-      key = k; try { localStorage.setItem(KEY, k); } catch (e) {} head = tag = ''; $('#sheet').close(); await load(true); say('Штаб подключён.'); }
+      key = k; try { localStorage.setItem(KEY, k); } catch (e) {} head = tag = ''; D.off = false; document.body.classList.remove('nokey'); $('#sheet').close(); await load(true); sync(); ask(); say('Штаб подключён.'); }
     catch (e) { er.textContent = {1: 'Это не тот ключ. Нужен тот, что начинается с github_pat_', 2: 'Папка shtab открыта всем. Сделай её закрытой и попробуй ещё раз.', 3: 'Ключ только читает. Поставь для Contents доступ Read and write.', 401: 'GitHub не узнал ключ. Скопируй его ещё раз целиком.', 404: 'Ключ не видит папку shtab. Выбери её в Repository access.'}[e.code] || 'Нет связи с GitHub. Попробуй ещё раз.'; } b.disabled = false; });
   sheet('Подключить штаб', 'Один раз. Ключ останется только на этом устройстве, никому его не присылай.', ol, a, el('p', '', ''), i, b, er);
 }
 const news = () => sheet('Журнал', '', list(D.log.slice(0, 30).map(x => [x.text, x.who + ', ' + when(x.at)]), 'Пока тихо.'), btn('more', 'Убрать ключ с этого устройства', () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }));
 if (!key) key = window.DEMOKEY || '';
-if (key) tick(); else { $('#sync').textContent = 'Не подключён'; setup(); }
+if (key) tick(); else { D.off = true; document.body.classList.add('nokey'); ask(); $('#sync').textContent = 'Не подключён'; setup(); }
 setInterval(tick, 60000); document.addEventListener('visibilitychange', tick);
 </script>
 </body>
