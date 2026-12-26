@@ -7,69 +7,54 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; manifest-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#07090d">
+<meta name="theme-color" content="#04060a">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Штаб"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <style>
 @font-face{font-family:'Unbounded';font-weight:200 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;src:url(unbounded-cyrillic-wght-normal.woff2) format('woff2')}@font-face{font-family:'Unbounded';font-weight:200 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212;src:url(unbounded-latin-wght-normal.woff2) format('woff2')}@font-face{font-family:'Golos Text';font-weight:400 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;src:url(golos-text-cyrillic-wght-normal.woff2) format('woff2')}@font-face{font-family:'Golos Text';font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212;src:url(golos-text-latin-wght-normal.woff2) format('woff2')}
-:root{--ink:#eef6fa;--soft:#9fb3bf;--ice:#7fdcff;--am:#ffb45c;--gr:#74e6a4;--red:#ff8a8a;--bed:#07090d;--card:rgba(13,18,25,.93);--line:rgba(160,205,225,.17);--head:"Unbounded",sans-serif;color-scheme:dark}
-*{box-sizing:border-box}
-html{background:var(--bed)}
-body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.45 "Golos Text",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+:root{--ink:#eef3f5;--soft:#aebdc5;--warm:#ffb566;--am:#ffb566;--ice:#a8dcee;--gr:#8be8b4;--red:#ff9a9a;--line:rgba(168,205,220,.18);--head:"Unbounded",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#04060a;color:var(--ink);font:400 16px/1.42 "Golos Text",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:left}
-:focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:6px}[hidden]{display:none!important}
-#stage{position:absolute;top:0;left:0;width:100%;display:block;z-index:-1;touch-action:pan-y;cursor:grab}
-header{position:relative;display:flex;align-items:baseline;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 18px 0;pointer-events:none}header *{pointer-events:auto}
-h1{margin:0;font:600 19px/1 var(--head)}
-#sync{margin:0;font-size:13px;color:#c9d8df;text-shadow:0 1px 6px #000}
-/* подписи вокруг голограммы */
-.tag{position:absolute;max-width:132px;padding:8px 2px 7px;font:500 13px/1.25 var(--head);text-shadow:0 0 10px #000,0 1px 3px #000;border-bottom:1px solid var(--ice)}
-.tag.r{text-align:right}
-main{display:grid;gap:12px;padding:0 14px 112px}
-.card{background:var(--card);border-radius:16px;padding:18px}
-#ask{background:linear-gradient(rgba(74,46,14,.96),rgba(35,25,15,.96));box-shadow:0 14px 50px -18px rgba(255,160,60,.6)}
-#ask .from{margin:0 0 8px;color:#ffd19a;font-size:14px;display:flex;justify-content:space-between;gap:10px}
-#ask h2{margin:0;font:500 18px/1.35 var(--head);text-wrap:balance;overflow-wrap:anywhere}
-#ask .more,dialog .more{margin-top:12px;color:#ffd19a;text-decoration:underline;text-underline-offset:4px;min-height:32px}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.btns button{min-height:52px;border-radius:12px;text-align:center;font-weight:600}
-.yes{background:var(--am);color:#231300}.no{background:rgba(255,255,255,.12)}.own{grid-column:1/-1;background:none!important;color:#ffd19a;min-height:40px!important}
-textarea{width:100%;min-height:96px;margin-top:14px;padding:12px;border-radius:12px;border:1px solid rgba(255,209,154,.5);background:rgba(0,0,0,.35);font-size:16px}
-#team{display:grid;grid-template-columns:repeat(3,1fr);padding:0;overflow:hidden}
-#team button{padding:16px 12px 15px;min-width:0;display:flex;flex-direction:column;justify-content:flex-start}#team button{box-shadow:0 0 0 .5px var(--line)}#team[data-n='2']{grid-template-columns:1fr 1fr}
-#team b{display:block;font:500 14px/1.2 var(--head)}#team span{display:block;margin-top:7px;font-size:14px;line-height:1.3;color:var(--soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#team .busy{color:var(--am)}#team .you{color:var(--red)}
-#links{display:flex;gap:10px}#links>*{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:50px;border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-size:15px;text-align:center}#links b{color:var(--am);font-weight:600}
-#form{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bed) 30%)}
-#form div{display:flex;max-width:620px;margin:auto;background:#1a222c;border-radius:16px;border:1px solid rgba(127,220,255,.34)}#form div:focus-within{border-color:var(--ice)}
-#form input{flex:1;min-width:0;height:56px;background:none;border:0;padding:0 18px;font-size:16px}#form input:focus{outline:0}#form input::placeholder{color:#b1c4ce}
-#form button{padding:0 18px;color:var(--ice);font-weight:600}
-dialog{border:0;padding:24px 20px 34px;width:min(100%,520px);max-width:none;max-height:82vh;margin:auto auto 0;border-radius:22px 22px 0 0;background:#10161e;color:var(--ink);overflow:auto}
+:focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:8px}
+#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}#stage:active{cursor:grabbing}
+header{position:fixed;z-index:2;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(12px + env(safe-area-inset-top)) 12px 0 18px;pointer-events:none}header button{pointer-events:auto}
+h1{margin:6px 0 0;font:600 19px/1.2 var(--head)}#sync{margin:3px 0 0;font-size:13px;color:#c3d0d7;text-shadow:0 1px 5px #04060a}
+header div:last-child{display:flex;gap:8px}header button{width:44px;height:44px;border-radius:14px;background:rgba(32,41,51,.82);display:grid;place-items:center;font-size:22px;line-height:1}
+#names button{position:fixed;left:0;top:0;min-width:44px;min-height:44px;padding:3px 8px;text-align:center;line-height:1.15;font-weight:500;font-size:15px;text-shadow:0 0 9px #04060a,0 0 4px #04060a,0 0 2px #04060a;will-change:transform;white-space:nowrap}
+#names small{display:block;font-size:13px;font-weight:400;color:#c3d0d7}#names .wait small{color:var(--warm)}#names .ghost{color:#b3c1c9;font-weight:400}
+#panel{position:fixed;z-index:2;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px;max-width:460px}
+#panel::before{content:'';position:absolute;z-index:-1;left:-14px;right:-14px;bottom:-60px;height:230px;background:linear-gradient(transparent,rgba(4,6,10,.92) 60%);pointer-events:none}
+.card{border-radius:22px;padding:16px 18px 18px;background:rgba(15,20,26,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);max-height:52vh;overflow:auto}
+.card.warm{background:rgba(48,34,19,.92)}
+.from{margin:0 0 5px;display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft)}.warm .from{color:#ffcf98}
+.card h2{margin:0;font-size:21px;line-height:1.24;font-weight:600;text-wrap:balance;overflow-wrap:anywhere}.card p.tx{margin:7px 0 0;color:#d2dce1}
+.more{margin-top:10px;min-height:36px;color:var(--ice);font-weight:500}.warm .more{color:#ffcf98}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.btns button,.btns a{min-height:48px;border-radius:14px;font-weight:600;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--ink);text-decoration:none;padding:4px 10px;line-height:1.2}
+.btns .yes{background:var(--warm);color:#251402}.btns .own{grid-column:1/-1;background:none;color:#ffcf98;min-height:40px}.btns .wide{grid-column:1/-1}
+textarea,.field{width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(168,220,238,.35);background:rgba(0,0,0,.35);font-size:16px}textarea{min-height:92px}
+.home{color:var(--ice);min-height:44px;margin:-8px 0 -4px;padding-right:18px}
+#team{display:flex;gap:2px 16px;flex-wrap:wrap;padding:0 4px}#team button{font-size:14px;color:#c3d0d7;min-height:32px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#team i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}#team .you{color:var(--warm)}
+#form{display:flex;border-radius:18px;background:rgba(24,31,39,.94);border:1px solid rgba(168,220,238,.28)}#form:focus-within{border-color:var(--ice)}
+#form input{flex:1;min-width:0;height:54px;padding:0 18px;font-size:16px;outline:0;border:0;background:none}#form input::placeholder{color:#b1c0c8}#form button{padding:0 18px;color:var(--ice);font-weight:600}
+dialog{border:0;padding:24px 20px 34px;width:min(100%,520px);max-width:none;max-height:82vh;margin:auto auto 0;border-radius:22px 22px 0 0;background:#0f151c;color:var(--ink);overflow:auto}
 dialog::backdrop{background:rgba(3,5,8,.66)}
 dialog h2{margin:0 44px 4px 0;font:500 21px/1.25 var(--head)}dialog .lead{margin:0 0 18px;color:var(--soft)}dialog p{margin:0 0 14px;white-space:pre-line;overflow-wrap:anywhere}dialog h3{margin:18px 0 6px;font-size:14px;font-weight:600;color:var(--ice)}
 #x{position:absolute;right:12px;top:14px;width:44px;height:44px;text-align:center;font-size:26px;line-height:1;color:var(--soft)}
 dialog ul{list-style:none;margin:12px 0 0;padding:0}dialog li{padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}dialog li small{display:block;margin-top:4px;font-size:14px;color:var(--soft)}dialog li small.ok{color:var(--gr)}dialog li small.busy{color:var(--am)}dialog li small.you{color:var(--red)}
 .go{display:block;width:100%;min-height:52px;margin-top:14px;border-radius:12px;background:var(--am);color:#231300;font-weight:600;text-align:center}.key{width:100%;height:52px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0a0f15;font-size:16px}.err{color:var(--red)}dialog ol{margin:0 0 16px;padding-left:22px}dialog ol li{border:0;padding:4px 0}dialog a{color:var(--ice)}
-#say{position:fixed;left:14px;right:14px;bottom:96px;max-width:420px;margin:auto;padding:14px 18px;border-radius:14px;background:var(--ink);color:#0a0f14;font-weight:500;z-index:6}
-@media (min-width:820px){dialog{margin:auto;border-radius:22px;padding:30px 30px 34px}
- #stage{position:fixed}header{padding:26px 34px 0}h1{font-size:26px}#sync{font-size:15px}.tag{font-size:16px;max-width:200px}
- main{position:absolute;left:0;right:0;bottom:0;grid-template-columns:min(29vw,390px) min(29vw,390px);justify-content:space-between;align-items:end;padding:0 34px 40px;pointer-events:none}main>*{pointer-events:auto}#side{display:grid;gap:12px}#form{left:50%;right:auto;transform:translateX(-50%);width:min(calc(100vw - 2*min(29vw,390px) - 116px),560px);padding:0 0 40px;background:none}}
-@media (min-width:820px) and (max-width:1120px){main{grid-template-columns:300px 300px;gap:16px;padding-bottom:112px}#form{width:calc(100vw - 68px);padding-bottom:30px}#form div{max-width:none}}
-@media (max-width:819px){#side{display:contents}}
-.tag{min-height:44px;display:flex;align-items:flex-end}.tag.r{justify-content:flex-end}
+#say{position:fixed;left:14px;right:14px;bottom:auto;top:calc(66px + env(safe-area-inset-top));max-width:420px;margin:auto;padding:14px 18px;border-radius:14px;background:var(--ink);color:#0a0f14;font-weight:500;z-index:6}
 dialog li.go-in{padding:0}dialog li.go-in button{display:block;width:100%;padding:14px 26px 14px 0;min-height:52px;position:relative}dialog li.go-in button::after{content:'›';position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--ice);font-size:22px}
-.back{display:block;min-height:44px;padding-right:20px;color:var(--ice);font-weight:600}.dot{padding-left:16px;position:relative}.dot::before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--soft)}.verdict{margin:8px 0 0;color:#e6d8c5}
+.back{display:block;min-height:44px;padding-right:20px;color:var(--ice);font-weight:600}.dot{padding-left:16px;position:relative}.dot::before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--soft)}
+@media (min-width:820px){dialog{margin:auto;border-radius:22px;padding:30px 30px 34px}header{padding:22px 26px 0 34px}h1{font-size:25px}#sync{font-size:15px}#panel{left:34px;bottom:34px;width:410px}#panel::before{display:none}#names button{font-size:17px}#names small{font-size:14px}}
 </style>
 </head>
 <body>
-<canvas id="stage" aria-label="Голограмма дома, её можно повернуть"></canvas>
-<header><h1>Штаб</h1><p id="sync" role="status">Открываю…</p></header>
-<div id="tags"></div>
-<main>
-<section class="card" id="ask" aria-live="polite"></section>
-<div id="side"><section class="card" id="team" aria-label="Агенты"></section>
-<nav id="links"><button type="button" id="mind">Мысли</button><button type="button" id="news">Журнал</button><a href="https://claude.ai/artifact/KnXcn3vdmF9fjpGT7kni5X" target="_blank" rel="noopener">Доска</a></nav></div>
-</main>
-<form id="form" autocomplete="off"><div><input id="text" maxlength="600" placeholder="Вкинуть мысль" aria-label="Новая мысль" enterkeyhint="send"><button>В штаб</button></div></form>
+<canvas id="stage" aria-label="Карта жизни. Её можно крутить и приближать, направления открываются касанием"></canvas>
+<header><div><h1>Штаб</h1><p id="sync" role="status">Открываю…</p></div><div><button type="button" id="plus" aria-label="Новое направление">+</button><button type="button" id="menu" aria-label="Меню">⋯</button></div></header>
+<nav id="names" aria-label="Направления"></nav>
+<div id="panel"><section class="card" id="ask" aria-live="polite"></section><section id="team" aria-label="Агенты"></section>
+<form id="form" autocomplete="off"><input id="text" maxlength="600" placeholder="Вкинуть мысль" aria-label="Новая мысль" enterkeyhint="send"><button>В штаб</button></form></div>
 <dialog id="sheet" aria-labelledby="st"><button type="button" id="x" aria-label="Закрыть">×</button><h2 id="st"></h2><div id="sb"></div></dialog>
 <div id="say" role="status" hidden></div>
 <script>
@@ -80,8 +65,8 @@ const btn = (c, x, f) => { const b = el('button', c, x); b.type = 'button'; b.on
 const when = ms => { if (!ms) return ''; const d = new Date(ms), t = d.toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'}); return d.toDateString() === new Date().toDateString() ? 'сегодня в ' + t : d.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long'}) + ' в ' + t; };
 const say = t => { $('#say').textContent = t; $('#say').hidden = false; clearTimeout(sayT); sayT = setTimeout(() => $('#say').hidden = true, 4000); };
 const save = async (job, ok) => { try { await job(); if (ok) say(ok); return true; } catch (e) { say(e.code === 401 || e.code === 403 ? 'Ключ не подходит или закончился. Подключи новый.' : 'Не сохранилось. Проверь интернет и попробуй ещё раз.'); return false; } };
-let up = null; const sub = (parent, open) => { up = parent; open(); };
-const sheet = (title, lead, ...kids) => { const b = up; up = null; $('#st').textContent = title; $('#sb').replaceChildren(...(b ? [btn('back', '‹ Назад', b)] : []), ...(lead ? [el('p', 'lead', lead)] : []), ...kids); if (!$('#sheet').open) $('#sheet').showModal(); $('#sheet').scrollTop = 0; };
+let up = false, trail = []; const sub = (parent, open) => { trail.push(parent); up = true; open(); }, back = () => { const p = trail.pop(); up = true; p(); };
+const sheet = (title, lead, ...kids) => { if (!up) trail = []; up = false; const b = trail.length ? back : null; $('#st').textContent = title; $('#sb').replaceChildren(...(b ? [btn('back', '‹ Назад', b)] : []), ...(lead ? [el('p', 'lead', lead)] : []), ...kids); if (!$('#sheet').open) $('#sheet').showModal(); $('#sheet').scrollTop = 0; };
 $('#x').onclick = () => $('#sheet').close(); $('#sheet').onclick = e => { if (e.target === $('#sheet')) $('#sheet').close(); };
 const list = (rows, empty) => { if (!rows.length) return el('p', '', empty); const u = el('ul'); rows.forEach(([a, b, c, go]) => { const li = el('li', go ? 'go-in' : ''), k = go ? btn('', a, go) : li; if (!go) li.textContent = a; k.append(el('small', c, b)); if (go) li.append(k); u.append(li); }); return u; };
 const rich = t => { const out = []; for (const raw of t.replace(/^# .*$/m, '').split('\n')){ const l = raw.trim(); if (!l || /^\|?[\s:|-]+\|?$/.test(l)) continue; const h = l.match(/^#{2,4} (.*)/), i = l.match(/^(?:[-*]|\d+\.) (.*)/);
@@ -90,17 +75,18 @@ const rich = t => { const out = []; for (const raw of t.replace(/^# .*$/m, '').s
 /* ИДЕИ. Итог показываем, только если он правда записан в idei/ */
 const STEP = {done: ['итог готов', 'ok'], talk: ['Astra и Claude спорят', 'busy'], eval: ['оценивают', 'busy'], wait: ['ждёт разбора', 'busy']};
 const ideas = () => sheet('Идеи', '', list(D.ideas.map(i => [i.title, STEP[i.step][0] + (i.verdict ? ': ' + i.verdict : ''), STEP[i.step][1], () => sub(ideas, () => idea(i, ideas))]), 'Идей пока нет. Вкинь первую в строку внизу.'));
-const idea = (i, parent) => { const again = () => sub(parent, () => idea(i, parent)), k = []; if (i.said) k.push(el('h3', '', 'Твоими словами'), el('p', '', i.said)); if (i.verdict) k.push(el('h3', '', 'Вердикт'), el('p', '', i.verdict[0].toUpperCase() + i.verdict.slice(1)));
+const idea = (i, parent) => { const again = () => idea(i, parent), k = []; if (i.said) k.push(el('h3', '', 'Твоими словами'), el('p', '', i.said)); if (i.verdict) k.push(el('h3', '', 'Вердикт'), el('p', '', i.verdict[0].toUpperCase() + i.verdict.slice(1)));
   const rows = [['sum', 'Итог от Лу'], ['astra', 'Оценка Astra'], ['claude', 'Оценка Claude'], ['spor', 'О чём спорили'], ['lu', 'Мысли Лу']].map(([p, n]) => [n, i.parts[p] ? 'открыть' : 'ещё нет', i.parts[p] ? 'ok' : '', i.parts[p] ? () => sub(again, () => sheet(n, i.title, ...rich(i.parts[p]))) : null]);
   sheet(i.title, STEP[i.step][0], ...k, list(rows, '')); };
 const job = (j, parent) => sub(parent, () => sheet(j.title, j.status + ', от ' + j.from + ' для ' + j.to, ...rich(j.text.replace(/^- \*\*(От кого|Кому|Дата|Статус):.*$/gm, ''))));
 const tone = {'готово': 'ok', 'новое': 'busy', 'взял': 'busy', 'нужен Сергей': 'you', 'Сергей ответил': 'busy'};
 let answering = false; const reply = async (q, v) => { if (answering) return false; answering = true; try { return await save(async () => { await edit(q.id, t => { if (!/^- \*\*Статус:\*\* нужен Сергей/m.test(t)) throw 0; return t.replace(/^- \*\*Статус:\*\*.*$/m, '- **Статус:** Сергей ответил').trimEnd() + '\n\n' + stamp() + ', Сергей в приложении: «' + v.replace(/\s+/g, ' ') + '»\n'; }, 'Сергей: ответ на вопрос'); await load(true); }, 'Ответ уже в штабе.'); } finally { answering = false; } };
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : '', low = t => t ? t[0].toLowerCase() + t.slice(1) : '', LIGHT = {Claude: '#ff9d6b', Astra: '#7fe3b0', 'Лу': '#c0adff'};
 function ask(){
-  const box = $('#ask'), all = D.questions.filter(q => !q.closed).sort((a, b) => a.createdAt - b.createdAt), wait = all.filter(q => !q.answer);
+  const box = $('#ask'); if (focus || naming) return place(box); const all = D.questions.filter(q => !q.closed).sort((a, b) => a.createdAt - b.createdAt), wait = all.filter(q => !q.answer);
   if (writing && wait.some(q => q.id === writing) && box.querySelector('textarea')) return;
-  const q = wait[0], past = all.filter(q => q.answer);
-  if (!q){ const fresh = D.ideas.find(i => i.step === 'done'); box.replaceChildren(...(fresh ? [el('p', 'from', 'Вопросов нет. Готов итог'), el('h2', '', fresh.title), el('p', 'verdict', fresh.verdict[0] ? fresh.verdict[0].toUpperCase() + fresh.verdict.slice(1) : ''), btn('go', 'Открыть', () => idea(fresh, null))] : [el('h2', '', 'Вопросов к тебе нет')])); if (past.length) box.append(btn('more', 'Твои последние ответы', () => sheet('Твои ответы', '', list(past.map(p => [p.text, p.answer, 'ok']), '')))); return; }
+  const q = wait[0]; box.className = 'card' + (q ? ' warm' : ''); const past = all.filter(q => q.answer);
+  if (!q){ const fresh = D.ideas.find(i => i.step === 'done'); box.replaceChildren(...(fresh ? [el('p', 'from', 'Свежий итог'), el('h2', '', fresh.title), el('p', 'tx', cap(fresh.verdict)), btn('more', 'Открыть разбор', () => idea(fresh, null))] : [el('h2', '', 'Вопросов к тебе нет')])); return size(); }
   const f = el('p', 'from'); f.append(el('span', '', 'Вопрос от ' + (q.from || 'агентов')), el('span', '', wait.length > 1 ? 'ещё ' + (wait.length - 1) : ''));
   box.replaceChildren(f, el('h2', '', q.text)); if (q.detail) box.append(btn('more', 'О чём речь', () => sheet(q.text, '', el('p', '', q.detail))));
   const b = el('div', 'btns');
@@ -108,87 +94,143 @@ function ask(){
     b.append(btn('yes', 'Отправить', async () => { const v = t.value.trim(); if (v && await reply(q, v)){ writing = false; draft = ''; ask(); } }), btn('no', 'Отмена', () => { writing = false; ask(); })); setTimeout(() => t.focus()); }
   else b.append(btn('yes', 'Да', () => reply(q, 'Да')), btn('no', 'Нет', () => reply(q, 'Нет')), btn('own', 'Ответить словами', () => { writing = q.id; draft = ''; ask(); }));
   box.append(b);
+  size();
 }
 function team(){
-  $('#team').replaceChildren(...D.team.map(([n, role]) => {
-    const mine = D.jobs.filter(j => j.to === n || j.from === n), live = D.jobs.filter(j => j.to === n && j.status !== 'готово'), you = live.some(j => j.status === 'нужен Сергей');
-    const show = () => sheet(n, role, list([...mine].sort((a, b) => (a.status === 'готово') - (b.status === 'готово') || b.at - a.at).slice(0, 14).map(j => [j.title, j.status + (j.to === n ? ', поручил ' + j.from : ', выполняет ' + j.to), tone[j.status], () => job(j, show)]), 'Заданий нет.')), b = btn('', null, show);
-    b.append(el('b', '', n), el('span', you ? 'you' : live.length ? 'busy' : '', you ? 'ждёт тебя' : live.length ? live[0].title : 'свободен')); if (n === 'Лу' && !live.length) b.lastChild.textContent = 'на посту'; return b; }));
+  $('#team').replaceChildren(...D.team.filter(([n]) => LIGHT[n]).map(([n, role]) => { const live = D.jobs.filter(j => j.to === n && j.status !== 'готово'), you = live.some(j => j.status === 'нужен Сергей'), at = live.find(j => j.status === 'взял');
+    const i = el('i'), b = btn(you ? 'you' : '', null, () => agent(n, role)); i.style.background = LIGHT[n]; b.append(i, n + (you ? ': ждёт тебя' : at ? ': в работе' : live.length ? ': есть задание' : '')); return b; })); size();
 }
-const draw = {questions: ask, jobs: team, log(){}, inbox(){ const n = D.inbox.filter(i => i.status === 'new').length; $('#mind').replaceChildren('Мысли', ...(n ? [el('b', '', n)] : [])); }, areas: tags,
-};
+const agent = (n, role) => { const show = () => sheet(n, role, list(D.jobs.filter(j => j.to === n || j.from === n).sort((a, b) => (a.status === 'готово') - (b.status === 'готово') || b.at - a.at).slice(0, 14).map(j => [j.title, j.status + (j.to === n ? ', поручил ' + j.from : ', выполняет ' + j.to), tone[j.status], () => job(j, show)]), 'Заданий нет.')); show(); };
+const draw = {questions(){ sync(); ask(); }, jobs: team, inbox(){}, areas(){}};
 const mind = () => sheet('Твои мысли', 'Всё, что ты вкинул, и что с этим стало.', list([...D.inbox].sort((a, b) => b.createdAt - a.createdAt).map(i => [i.text, (i.idea ? STEP[i.idea.step][0] : i.status === 'new' ? 'ждёт разбора' : 'разобрано') + ', ' + i.date, i.status === 'new' ? 'busy' : 'ok', i.idea ? () => sub(mind, () => idea(i.idea, mind)) : null]), 'Пока пусто. Напиши или наговори что угодно в строку внизу.'));
-$('#mind').onclick = mind;
-$('#form').onsubmit = async e => { e.preventDefault(); const i = $('#text'), text = i.value.trim(), b = $('#form button'); if (!text || b.disabled) return; b.disabled = true; b.textContent = '…';
-  if (await save(async () => { await edit('vhodyashchie.md', t => t.trimEnd() + '\n\n- [ ] ' + stamp() + ', Сергей: ' + text.replace(/\s+/g, ' ') + '\n', 'Сергей: новая мысль'); await load(true); }, 'Мысль в штабе.')){ i.value = ''; i.blur(); pulse = 1; } b.disabled = false; b.textContent = 'В штаб'; };
 
-/* КОМНАТА И ГОЛОГРАММА. Дом рисуется линиями каждый кадр, его можно крутить */
-const cv = $('#stage'), g = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const L = {ice: [], dim: [], amb: [], grn: [], pnk: []}, Q = [];
-const seg = (k, ...p) => { for (let i = 1; i < p.length; i++) L[k].push(p[i - 1], p[i]); };
-const poly = (k, p, a) => Q.push([k, p, a]);
-function box(x, y, z, a, b, h, k = 'ice'){ const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => [x + s * a / 2, y + t * b / 2]), lo = c.map(p => [...p, z]), hi = c.map(p => [...p, z + h]);
-  seg(k, ...lo, lo[0]); seg(k, ...hi, hi[0]); lo.forEach((p, i) => { seg(k, p, hi[i]); poly(k, [p, lo[(i + 1) % 4], hi[(i + 1) % 4], hi[i]], .05); }); }
-function roof(x, y, z, a, b, h, v = .05){ a += 2 * v; b += 2 * v; const X = x - a / 2, Y = x + a / 2, A = [X, y - b / 2, z], B = [Y, y - b / 2, z], C = [Y, y + b / 2, z], E = [X, y + b / 2, z], M = [X, y, z + h], N = [Y, y, z + h];
-  seg('ice', A, B, N, M, A); seg('ice', E, C, N); seg('ice', E, M); seg('ice', A, E); seg('ice', B, C); poly('ice', [A, B, N, M], .09); poly('ice', [E, C, N, M], .09);
-  for (let i = 1; i < 10; i++) for (const s of [-1, 1]) seg('dim', [X + a * i / 10, y + s * b / 2, z], [X + a * i / 10, y, z + h]);
-  for (let i = 1; i < 5; i++) for (const s of [-1, 1]) seg('dim', [X, y + s * b / 2 * (1 - i / 5), z + h * i / 5], [Y, y + s * b / 2 * (1 - i / 5), z + h * i / 5]); }
-function win(x, y, z, a, h, side){ const p = side ? [[x, y - a / 2, z], [x, y + a / 2, z], [x, y + a / 2, z + h], [x, y - a / 2, z + h]] : [[x - a / 2, y, z], [x + a / 2, y, z], [x + a / 2, y, z + h], [x - a / 2, y, z + h]]; seg('amb', ...p, p[0]); poly('amb', p, .34); seg('amb', [x, y, z], [x, y, z + h]); }
-function cone(k, x, y, z, r, h, n, f){ const top = [x, y, z + h], c = Array.from({length: n}, (_, i) => [x + r * Math.cos(i / n * 6.283), y + r * Math.sin(i / n * 6.283), z]); seg(k, ...c, c[0]); c.forEach((p, i) => { seg(k, p, top); if (f) poly(k, [p, c[(i + 1) % n], top], f); }); }
-box(0, 0, 0, .86, .56, .3); box(0, 0, .3, .86, .56, .27); roof(0, 0, .57, .86, .56, .27); box(-.58, .06, 0, .32, .42, .27); roof(-.58, .06, .27, .32, .42, .13, .03); box(.62, -.12, 0, .3, .3, .22); box(.62, -.12, .22, .34, .34, .025); box(-.24, .12, .68, .09, .09, .25); box(-.24, .12, .93, .12, .12, .02);
-for (const s of [-1, 1]){ for (const x of [-.3, -.1, .3]) win(x, s * .282, .38, .12, .12); win(-.24, s * .282, .1, .17, .13); win(.27, s * .282, .1, .17, .13); }
-win(.432, .1, .38, .13, .12, 1); win(-.432, .02, .4, .13, .12, 1); win(-.58, -.152, .09, .14, .11); win(-.742, .08, .09, .14, .11, 1); win(.62, -.272, .07, .12, .09); win(.772, -.1, .07, .12, .09, 1);
-box(0, -.283, 0, .11, .01, .2); box(0, -.36, 0, .28, .15, .03); box(0, -.36, .23, .32, .19, .015); seg('ice', [-.13, -.43, .03], [-.13, -.43, .23]); seg('ice', [.13, -.43, .03], [.13, -.43, .23]);
-for (let i = 0; i < 4; i++) cone('grn', .5, -.62, .05 + i * .1, .19 - .042 * i, .17, 12, .05);
-const bulbs = Array.from({length: 30}, (_, i) => { const q = i / 30, r = .19 * (1 - q * .92); return [.5 + r * Math.cos(i * 1.25), -.62 + r * Math.sin(i * 1.25), .07 + q * .4]; });
-for (const [x, y, s] of [[-.72, -.52, 1], [-.45, -.72, .75], [.05, .78, 1.1], [-.55, .62, .9], [.6, .55, 1.05], [.86, .22, .8], [-.9, .1, .7]]) cone('dim', x, y, .06 * s, .1 * s, .32 * s, 8, .04);
-for (let i = -9; i < 10; i++){ const q = i / 10, l = Math.sqrt(1 - q * q); seg('dim', [q, -l, 0], [q, l, 0]); seg('dim', [-l, q, 0], [l, q, 0]); }
-const rim = (r, z) => Array.from({length: 73}, (_, i) => [r * Math.cos(i / 72 * 6.2832), r * Math.sin(i / 72 * 6.2832), z]); seg('ice', ...rim(1, 0)); seg('ice', ...rim(1.05, 0)); seg('dim', ...rim(.94, .06));
-for (const p of rim(.94, 0)) if (Math.abs(Math.atan2(p[1], p[0]) + 1.62) > .12) seg('dim', p, [p[0], p[1], .075]);
-for (const s of [-.07, .07]) seg('amb', [s, -.44, .002], [s * 1.2, -.7, .002], [s * 1.5 - .06, -.98, .002]);
-const PIN = {dom: [0, 0, .84], ng: [.5, -.62, .56], kuhnya: [-.58, .06, .4], idei: [0, 0, 1.16]}, HUE = {ice: '110,214,255', dim: '70,170,225', amb: '255,176,84', grn: '90,240,160', pnk: '255,110,150'};
-const room = {}; for (const k of ['wide', 'tall']){ const i = new Image(); i.onload = () => { size(); }; i.src = 'room-' + k + '.webp'; room[k] = i; }
-let W = 0, H = 0, big = false, cx = 0, cy = 0, R = 0, ty = 0, spin = .55, vel = 0, hold = null, pulse = 0, back = null, t0 = 0, tagBox = [];
-const E1 = 15.5 * Math.PI / 180, CE = Math.cos(E1), SE = Math.sin(E1);
-function size(){
-  const k = Math.min(2, devicePixelRatio || 1); W = document.documentElement.clientWidth; big = W > 819; H = big ? Math.max(innerHeight, 560) : Math.round(W * 1.334); cv.style.height = H + 'px'; cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0);
-  const im = room[big ? 'wide' : 'tall'], iw = big ? 1920 : 1000, ih = big ? 1080 : 1334, s = Math.max(W / iw, H / ih), dx = (W - iw * s) / 2, dy = (H - ih * s) * (big ? .5 : 0);
-  cx = W / 2; ty = dy + ih * s * (big ? .679 : .622); R = big ? iw * s * .172 : W * .4; cy = ty - R * (big ? .42 : .4);
-  back = document.createElement('canvas'); back.width = cv.width; back.height = cv.height; const b = back.getContext('2d'); b.scale(k, k); b.fillStyle = '#07090d'; b.fillRect(0, 0, W, H); if (im.complete && im.naturalWidth) b.drawImage(im, dx, dy, iw * s, ih * s);
-  const f = b.createLinearGradient(0, H * (big ? .62 : .74), 0, H); f.addColorStop(0, 'rgba(7,9,13,0)'); f.addColorStop(1, big ? 'rgba(7,9,13,.8)' : '#07090d'); b.fillStyle = f; b.fillRect(0, 0, W, H);
-  const v = b.createRadialGradient(cx, cy - R * .5, R * .2, cx, cy - R * .5, R * 1.5); v.addColorStop(0, 'rgba(4,10,18,.62)'); v.addColorStop(1, 'rgba(4,10,18,0)'); b.fillStyle = v; b.fillRect(0, 0, W, H);
-  if (!big) $('main').style.marginTop = Math.round(H * .795 - 37) + 'px'; else $('main').style.marginTop = ''; tags(); frame(performance.now());
+$('#form').onsubmit = async e => { e.preventDefault(); const i = $('#text'), text = i.value.trim(), b = $('#form button'); if (!text || b.disabled) return; b.disabled = true; b.textContent = '…';
+  if (await save(async () => { await edit('vhodyashchie.md', t => t.trimEnd() + '\n\n- [ ] ' + stamp() + ', Сергей: ' + text.replace(/\s+/g, ' ') + '\n', 'Сергей: новая мысль'); await load(true); }, 'Мысль в штабе.')){ i.value = ''; i.blur(); fly(null); spark = now; } b.disabled = false; b.textContent = 'В штаб'; };
+
+/* КАРТА ЖИЗНИ. Планета это направление. Тёплый свет: ждёт ответа. Волна: есть новость. Полосатая: место под будущее */
+const LINKS = {'Быт': [['Доска дома', 'https://claude.ai/artifact/KnXcn3vdmF9fjpGT7kni5X'], ['Наша кухня', 'https://domashnee-menu-sergei.imaginativelight4.chatgpt.site']]};
+const FUTURE = [['puteshestviya', 'Путешествия'], ['plany', 'Планы'], ['dengi', 'Деньги']], KIND = {idei: 1, byt: 2, ng: 3, puteshestviya: 4, dengi: 5, plany: 6}, ROOM = [1, 2, 3, 3, 3], RAD = [1.72, 2.4, 3.1, 3.85, 4.6], TURN = [2.5, .35, 1.45, 2.2, .6];
+let nodes = [], focus = null, naming = null, now = 0, spark = -9, coreWarm = 0, read0 = {}; try { read0 = JSON.parse(localStorage.getItem('shtab-seen') || '{}'); } catch (e) {}
+const hash = t => { let h = 7; for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) | 0; return h; }, keep = () => { try { localStorage.setItem('shtab-seen', JSON.stringify(read0)); } catch (e) {} };
+const slug = t => { const m = {а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya'}; return [...t.toLowerCase()].map(c => c in m ? m[c] : c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40); };
+function sync(){
+  const L = [], group = {}; for (const a of [...D.areas].sort((x, y) => (x.id === 'idei' ? -1 : x.order) - (y.id === 'idei' ? -1 : y.order))){ if (a.inside){ let g = group[a.inside]; if (!g) L.push(g = group[a.inside] = {id: slug(a.inside), t: a.inside, kids: []}); g.kids.push(a); } else L.push({id: a.id, t: a.title, area: a}); }
+  for (const [id, t] of FUTURE) if (!L.some(n => n.id === id)) L.push({id, t, ghost: true});
+  const real = L.filter(n => !n.ghost); if (real.length > 12){ const rest = real.splice(11); L.splice(0, L.length, ...real, {id: 'more', t: 'Остальное', kids: rest.flatMap(n => n.area ? [n.area] : n.kids), more: true}); }
+  const ask = D.questions.filter(q => !q.answer && !q.closed), where = q => L.find(n => n.id === q.where || n.t === q.where || (n.kids || []).some(k => k.id === q.where || k.title === q.where)) || null;
+  let first = !Object.keys(read0).length, k = 0; coreWarm = ask.some(q => !where(q)) ? 1 : 0;
+  L.slice(0, 12).forEach((n, i) => { let ring = 0, s = i; while (s >= ROOM[ring]) s -= ROOM[ring++]; const was = nodes.find(o => o.id === n.id); n.ring = ring; n.a = TURN[ring] + s * 6.2832 / ROOM[ring] + (ring === 1 ? s * .26 : 0); n.r = RAD[ring]; n.lit = was ? was.lit : n.ghost ? 0 : 1; n.w = was ? was.w : 0; n.pop = was ? was.pop : nodes.length ? 0 : 1; n.p = was ? was.p : [Math.cos(n.a) * n.r, 0, Math.sin(n.a) * n.r];
+    n.kind = KIND[n.id] || [7, 4, 7, 6, 7][Math.abs(hash(n.id)) % 5] + (Math.abs(hash(n.id + 'x')) % 97) / 100; n.size = {idei: .33, byt: .42}[n.id] || .28 + (Math.abs(hash(n.id)) % 5) * .02;
+    n.asks = ask.filter(q => where(q) === n); n.warm = n.asks.length ? 1 : 0; const sum = hash(n.id === 'idei' ? D.ideas.map(x => x.id + x.step).join() : (n.area ? [n.area] : n.kids || []).map(x => x.now + x.next).join()); if (!n.ghost && (first || !(n.id in read0))) read0[n.id] = sum; n.sum = sum; n.news = !n.ghost && read0[n.id] !== sum;
+    const due = n.area && n.area.due, left = due ? Math.round((due - new Date().setHours(0, 0, 0, 0)) / 864e5) : -1, done = D.ideas.filter(x => x.step === 'done').length;
+    n.line = n.ghost ? '' : n.warm ? 'ждёт тебя' : n.news ? 'есть новость' : left === 0 ? 'сегодня' : left === 1 ? 'завтра' : left > 1 ? 'через ' + left + ' ' + ([11, 12, 13, 14].includes(left % 100) ? 'дней' : left % 10 === 1 ? 'день' : [2, 3, 4].includes(left % 10) ? 'дня' : 'дней') : n.kids ? (n.kids.length > 3 ? 'внутри ' + n.kids.length : n.kids.map(x => low(x.title)).join(', ')) : n.id === 'idei' && D.ideas.length ? (done === D.ideas.length ? 'итог готов' : 'в разборе ' + (D.ideas.length - done)) : ''; });
+  keep(); nodes = L.slice(0, 12); $('#names').replaceChildren(...nodes.map(n => { n.b = btn(n.ghost ? 'ghost' : n.warm ? 'wait' : '', n.t, () => fly(n)); if (n.line) n.b.append(el('small', '', n.line)); return n.b; }));
+  if (focus) focus = nodes.find(n => n.id === focus.id) || null;
 }
-const at = (p, c, s) => { const x = p[0] * c - p[1] * s, y = p[0] * s + p[1] * c, d = 6.4 / (6.4 + y * CE - p[2] * SE); return [cx + x * R * d, cy + (-y * SE - p[2] * CE) * R * d, y]; };
-function frame(now){
-  const dt = Math.min(60, now - t0 || 16); t0 = now; if (!hold){ spin += calm ? 0 : dt * .00016 + vel * dt; vel *= .95; } pulse = Math.max(0, pulse - dt / 900);
-  const c = Math.cos(spin), s = Math.sin(spin); if (!back) return; g.globalCompositeOperation = 'source-over'; g.drawImage(back, 0, 0, W, H); g.globalCompositeOperation = 'lighter';
-  const flick = calm ? 1 : .93 + .05 * Math.sin(now * .013) + (now % 7300 < 90 ? -.35 : 0);
-  const beam = g.createLinearGradient(0, ty, 0, cy - R * .7); beam.addColorStop(0, `rgba(90,200,255,${.34 * flick + pulse * .4})`); beam.addColorStop(1, 'rgba(90,200,255,0)'); g.fillStyle = beam; g.beginPath(); g.moveTo(cx - R * .16, ty); g.lineTo(cx - R * 1.04, cy); g.lineTo(cx - R * .8, cy - R * .8); g.lineTo(cx + R * .8, cy - R * .8); g.lineTo(cx + R * 1.04, cy); g.lineTo(cx + R * .16, ty); g.fill();
-  for (const [k, p, a] of Q){ g.fillStyle = `rgba(${HUE[k]},${a * flick})`; g.beginPath(); p.forEach((q, i) => { const v = at(q, c, s); i ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1]); }); g.fill(); }
-  for (const k in L){ const l = L[k]; if (!l.length) continue; const near = new Path2D(), far = new Path2D(); for (let i = 0; i < l.length; i += 2){ const a = at(l[i], c, s), b = at(l[i + 1], c, s), w = a[2] + b[2] > .25 ? far : near; w.moveTo(a[0], a[1]); w.lineTo(b[0], b[1]); }
-    const m = k === 'dim' ? .4 : .95; g.lineCap = 'round';
-    if (k !== 'dim'){ g.strokeStyle = `rgba(${HUE[k]},${.13 * flick})`; g.lineWidth = R / 26; g.stroke(near); }
-    g.strokeStyle = `rgba(${HUE[k]},${m * flick})`; g.lineWidth = R / (k === 'dim' ? 230 : 120); g.stroke(near); g.strokeStyle = `rgba(${HUE[k]},${m * .42 * flick})`; g.stroke(far); }
-  bulbs.forEach((b, i) => { const v = at(b, c, s), on = calm ? .8 : .45 + .5 * Math.sin(now * .003 + i * 1.7); g.fillStyle = `rgba(${[HUE.amb, HUE.pnk, HUE.ice][i % 3]},${on})`; g.beginPath(); g.arc(v[0], v[1], R / 75, 0, 7); g.fill(); });
-  const star = at(PIN.ng, c, s), idea = at(PIN.idei, c, s); [[star, R / 14, HUE.amb], [idea, R / (7 - 3 * pulse), HUE.amb]].forEach(([p, r, h]) => { const q = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); q.addColorStop(0, '#fff'); q.addColorStop(.18, `rgba(${h},.9)`); q.addColorStop(1, `rgba(${h},0)`); g.fillStyle = q; g.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r); });
-  if (!calm){ const y = cy - R * 1.05 + (now * .00022 % 1) * R * 1.4, q = g.createLinearGradient(0, y - R * .07, 0, y); q.addColorStop(0, 'rgba(140,225,255,0)'); q.addColorStop(1, 'rgba(140,225,255,.13)'); g.fillStyle = q; g.fillRect(cx - R, y - R * .07, 2 * R, R * .07); }
-  g.globalCompositeOperation = 'source-over'; g.lineWidth = 1; for (const b of tagBox){ const p = PIN[b.id]; if (!p) continue; const v = at(p, c, s); g.strokeStyle = 'rgba(160,228,255,.62)'; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x + (b.left ? 14 : -14), b.y); g.lineTo(v[0], v[1]); g.stroke(); g.fillStyle = '#e8f9ff'; g.beginPath(); g.arc(v[0], v[1], 2.4, 0, 7); g.fill(); }
+const info = a => sheet(a.title, 'Ведёт: ' + a.lead, ...rich(a.text.replace(/^- \*\*(Ведёт|Внутри|Срок):.*$/gm, '')));
+function place(box){
+  if (naming){ if (box.querySelector('.field')) return; box.className = 'card'; const i = el('input', 'field'), w = el('input', 'field'), b = el('div', 'btns'); i.placeholder = 'Название'; i.maxLength = 40; i.value = naming.t || ''; i.setAttribute('aria-label', 'Название направления'); w.placeholder = 'Чего хочешь, если уже знаешь'; w.maxLength = 300; w.setAttribute('aria-label', 'Чего хочешь');
+    const ok = btn('yes', 'Создать', async () => { const t = i.value.trim(), id = slug(t); if (!id || ok.disabled) return i.focus(); if (nodes.some(n => !n.ghost && (n.id === id || n.t.toLowerCase() === t.toLowerCase()))) return say('Такое направление уже есть.'); ok.disabled = true;
+      const done = await save(async () => { await make('napravleniya/' + id + '.md', '# ' + t + '\n\n- **Цель:** ' + (w.value.trim().replace(/\s+/g, ' ') || 'уточнить у Сергея') + '\n- **Ведёт:** пока никто, разбирают Claude и Лу\n- **Сейчас:** только создано\n- **Следующий шаг:** агенты предложат, с чего начать\n\n## Журнал\n- ' + stamp() + ', Сергей создал направление в приложении.\n', 'Сергей: новое направление «' + t + '»'); naming = null; await load(true); }, 'Новая орбита готова.'); ok.disabled = false; if (done){ fly(null); const n = nodes.find(x => x.id === id); if (n) setTimeout(() => fly(n), 2600); } });
+    b.append(ok, btn('', 'Отмена', () => { naming = null; fly(null); })); box.replaceChildren(el('h2', '', 'Новое направление'), i, w, b); size(); if (!naming.t) setTimeout(() => i.focus(), 60); return; }
+  const n = focus, home = btn('home', '‹ Вся карта', () => fly(null)), b = el('div', 'btns'), out = [home, el('h2', '', n.t)]; box.className = 'card' + (n.warm ? ' warm' : '');
+  if (n.ghost){ out.push(el('p', 'tx', 'Место готово. Начнём, и планета загорится.')); b.append(btn('yes wide', 'Начать', () => { naming = {t: n.t}; ask(); })); }
+  else { if (n.area){ out.push(el('p', 'tx', cap(n.area.now))); if (n.area.next) out.push(el('p', 'tx', 'Дальше: ' + low(n.area.next))); }
+    if (n.asks.length) b.append(btn('yes wide', 'Ответить на вопрос', () => fly(null))); if (n.id === 'idei') b.append(btn('', 'Все идеи', ideas), btn('', 'Мысли', mind)); else if (n.area) b.append(btn('wide', 'Подробнее', () => info(n.area)));
+    const K = n.kids || [], every = () => sheet(n.t, '', list(K.map(k => [k.title, k.now, '', () => sub(every, () => info(k))]), '')); (K.length > 4 ? K.slice(0, 3) : K).forEach(k => b.append(btn('', k.title, () => info(k)))); if (K.length > 4) b.append(btn('', 'Все ' + K.length, every)); (LINKS[n.t] || []).forEach(([t, u]) => { const a = el('a', '', t + ' ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; b.append(a); }); }
+  out.push(b); box.replaceChildren(...out); size();
 }
-function tags(){
-  const box = $('#tags'); box.replaceChildren(); tagBox = []; if (!W) return; const order = ['dom', 'idei', 'kuhnya', 'ng'];
-  [...D.areas].sort((a, b) => (order.indexOf(a.id) + 1 || 9) - (order.indexOf(b.id) + 1 || 9)).slice(0, 6).forEach((a, i) => { const left = i % 2 === 0, row = i >> 1;
-    const b = btn('tag' + (left ? '' : ' r'), a.title, () => { if (a.id === 'idei') return ideas(); const k = [el('p', '', a.now || '')]; if (a.next) k.push(el('h3', '', 'Дальше'), el('p', '', a.next)); sheet(a.title, 'Ведёт ' + a.lead, ...k); });
-    const m = big ? Math.max(40, cx - R * 1.75) : 16; b.style[left ? 'left' : 'right'] = m + 'px'; b.style.top = Math.round(big ? cy - R * 1.12 + row * R * .52 : H * .135 + row * H * .1) + 'px'; box.append(b);
-    const r = b.getBoundingClientRect(); tagBox.push({id: a.id, left, x: left ? r.right : r.left, y: b.offsetTop + b.offsetHeight - .5}); });
+const FS = `precision highp float;
+uniform vec2 R,C;uniform float T,Z,K;uniform vec3 O,X,Y,D;uniform vec4 P[15],S[15],E[12],G[12],Q,M;uniform float H[6],N1,CW,SK;uniform sampler2D B;
+float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p){return n(p)*.53+n(p*2.1+3.)*.27+n(p*4.3+7.)*.14+n(p*8.7+1.)*.06;}
+vec2 sp(vec3 o,vec3 d,vec3 c,float r){vec3 q=o-c;float b=dot(q,d),e=b*b-dot(q,q)+r*r;if(e<0.)return vec2(-1.);e=sqrt(e);return vec2(-b-e,-b+e);}
+float near(vec3 o,vec3 d,vec3 c,out float t){t=dot(c-o,d);return length(o+d*t-c);}
+void main(){
+ vec2 u=(gl_FragCoord.xy-C)/K;vec3 d=normalize(D*Z+X*u.x+Y*u.y),o=O,col;float tm=1e3,px=1./(K*Z);
+ vec3 bd=normalize(D*.95+X*u.x+Y*u.y);vec3 tx=texture2D(B,vec2(atan(bd.z,bd.x)/6.2831853,.5-asin(clamp(bd.y,-1.,1.))/3.1415927)).rgb;
+ col=vec3(.0025,.0035,.006)+pow(tx,vec3(2.7))*.50*SK;
+ vec3 ab=abs(bd);vec3 fc=ab.x>ab.y&&ab.x>ab.z?vec3(bd.yz/bd.x,sign(bd.x)*2.):ab.y>ab.z?vec3(bd.xz/bd.y,sign(bd.y)*5.):vec3(bd.xy/bd.z,sign(bd.z)*9.);
+ for(int i=0;i<3;i++){float g=i==0?9.:i==1?24.:52.;vec2 q=fc.xy*g,ce=floor(q);vec3 c1=vec3(ce,fc.z+float(i)*31.),c2=vec3(h(c1),h(c1+7.),h(c1+13.));float z=h(c1+31.),lim=i==0?.74:i==1?.78:.74;if(z>lim){float w=1.25/K,m=h(c1+3.),e=length(q-ce-.25-.5*c2.xy)/g,br=(i==0?1.1:i==1?.5:.2)*(.25+m*m*1.6);br*=.75+.25*sin(T*(1.+3.*c2.x)+c2.y*40.);
+  col+=mix(vec3(1.,.78,.56),vec3(.70,.85,1.),c2.z)*br*(exp(-e*e/(w*w))*1.4+(i==0?.10:0.)*exp(-e*e/(w*w*14.)));}}
+ if(M.w>0.){vec2 a=u-M.xy,b=vec2(-.30,.13)*.5;float k=clamp(dot(a,b)/dot(b,b),0.,1.),e=length(a-b*k);col+=vec3(.85,.95,1.)*exp(-e*e*6e5*(1.+k*3.))*(1.-k)*(1.-k)*M.w*1.5;}
+ // ядро: стекло, внутри нити света
+ vec2 c=sp(o,d,vec3(0.),.78);float tc;float bc=near(o,d,vec3(0.),tc);
+ if(c.x>0.){tm=c.x;vec3 p=o+d*c.x,nn=p/.78;float fr=pow(1.-max(dot(nn,-d),0.),3.),L=(c.y-c.x)/14.;vec3 a=vec3(0.);float ac=0.;
+  for(int i=0;i<14;i++){vec3 q=o+d*(c.x+L*(float(i)+.5+h(vec3(gl_FragCoord.xy,1.))*.6));float rr=length(q)/.78;float cs=cos(T*.13+rr*1.6),sn=sin(T*.13+rr*1.6);q.xz=mat2(cs,sn,-sn,cs)*q.xz;
+   float f=n(q*3.4+vec3(0,T*.10,0))*.65+n(q*7.6-vec3(T*.16,0,0))*.35;float fil=pow(1.-abs(f*2.-1.),13.)*smoothstep(1.,.62,rr);float w=smoothstep(.62,.08,rr);
+   a+=mix(mix(vec3(.18,.52,.68),vec3(1.,.42,.12),CW),vec3(1.,.66,.32),w)*fil*L*7.+vec3(1.,.66,.34)*exp(-rr*rr*20.)*L*3.4;}
+  col=mix(vec3(.010,.020,.028),col,.12)+a+vec3(.36,.70,.88)*fr*.62+vec3(1.,.9,.8)*pow(max(dot(reflect(d,nn),normalize(vec3(-.5,.75,.35))),0.),60.)*.7;
+  col+=vec3(.5,.8,.9)*pow(max(dot(reflect(d,nn),normalize(vec3(.8,.2,-.5))),0.),14.)*.10;}
+ // планеты
+ int id=-1;vec3 pp;float th=0.;
+ for(int i=0;i<15;i++){if(P[i].w<.001)continue;vec2 s=sp(o,d,P[i].xyz,P[i].w);if(s.x>0.&&s.x<tm){tm=s.x;vec3 p=o+d*s.x,nn=(p-P[i].xyz)/P[i].w,l=normalize(-P[i].xyz);
+   float k=floor(S[i].x),hu=fract(S[i].x),lit=S[i].w,df=max(dot(nn,l),0.),fr=pow(1.-max(dot(nn,-d),0.),3.),key=max(dot(nn,normalize(vec3(-.45,.8,.4))),0.);
+   float sc=cos(T*.12),ss=sin(T*.12);vec3 q=nn;q.xz=mat2(sc,ss,-ss,sc)*q.xz;float f=fb(q*2.6+k*9.),g=fb(q*6.+f*2.+k);vec3 al,em=vec3(0.),at=vec3(.45,.75,.9);
+   if(k<1.5){al=mix(vec3(.16,.09,.05),vec3(.42,.24,.12),g);float cr=pow(1.-abs(f*2.-1.),16.);al*=.55;em=vec3(1.,.42,.11)*(cr*(.25+2.1*S[i].y)+.10*S[i].y*smoothstep(.35,.6,g));at=mix(vec3(.5,.6,.65),vec3(1.,.62,.26),S[i].y);}
+   else if(k<2.5){al=mix(vec3(.07,.10,.13),vec3(.22,.27,.31),step(.5,f)*.7+g*.3);q=vec3(q.x,q.y*.5-q.z*.866,q.y*.866+q.z*.5);float la=floor(asin(clamp(q.y,-1.,1.))*26.);vec2 gg=vec2(atan(q.x,q.z)/6.2832*floor(82.*max(.06,cos((la+.5)/26.))),asin(clamp(q.y,-1.,1.))*13.);gg.x*=.5;float c0=h(vec3(floor(gg*2.),2.));vec2 fg=abs(fract(gg*2.)-.5);em=vec3(1.,.72,.38)*step(.62,c0)*smoothstep(.42,.12,max(fg.x,fg.y))*smoothstep(.4,.62,g+.10)*(1.1-df)*1.5;em+=vec3(1.,.55,.2)*.12*smoothstep(.45,.7,g)*(1.-df);}
+   else if(k<3.5){al=mix(vec3(.38,.52,.60),vec3(.86,.93,.96),smoothstep(.35,.7,g));em=vec3(.25,.9,.65)*pow(max(0.,1.-abs(q.y-.62-.08*sin(atan(q.x,q.z)*4.+T*.5))*7.),2.)*.55;at=vec3(.6,.92,1.);}
+   else if(k<4.5){float ld=smoothstep(.5,.56,f);al=mix(vec3(.03,.16,.24),vec3(.30,.33,.22),ld);al=mix(al,vec3(.85),smoothstep(.58,.75,fb(q*3.2+vec3(T*.03,5.,0)))*.85);at=vec3(.35,.72,1.);}
+   else if(k<5.5){float bd=n(vec3(q.y*9.+f*1.4,k,2.));al=mix(vec3(.36,.21,.07),vec3(.92,.66,.30),bd);at=vec3(1.,.8,.5);}
+   else if(k<6.5){al=mix(vec3(.13,.15,.17),vec3(.44,.47,.48),g);al*=.6+.8*smoothstep(.42,.5,f);at=vec3(.7,.8,.85);}
+   else if(k<7.5){float yy=q.y*7.+(f-.5)*2.2+g*.5;float bn=n(vec3(yy,hu*9.,1.)),b2=n(vec3(yy*2.7,4.,hu*5.));vec3 a1=.5+.5*cos(6.283*(hu+vec3(.0,.33,.67))),a2=.5+.5*cos(6.283*(hu+.18+vec3(.0,.33,.67)));al=mix(mix(vec3(.10),a1,.55),mix(vec3(.75),a2,.45),bn)*(.55+.6*b2);at=mix(vec3(.6,.8,.95),a2,.4);}
+   else al=vec3(.35,.40,.43)*(.6+.6*g);
+   vec3 re=al*(vec3(1.,.86,.70)*df*1.55+vec3(.34,.46,.56)*key*.42+.045)+em+at*fr*(.30+.85*df);
+   vec3 gh=vec3(.55,.72,.80)*fr*.75+vec3(.4,.55,.62)*.35*smoothstep(.90,1.,abs(sin(q.y*16.)))*(.3+fr);
+   col=mix(col*.75+gh,re,lit);if(lit<.5)tm=tm;}}
+ // плоскость орбит
+ float t=-o.y/d.y;if(t>0.&&t<60.){vec3 p=o+d*t;float r=length(p.xz),an=atan(p.z,p.x),aa=max(t*px*1.3/max(abs(d.y),.12),.004);vec3 rg=vec3(0.);
+  for(int i=0;i<6;i++){if(H[i]<.1)continue;float w=max(aa,.0085),x=(r-H[i]);float ln=exp(-x*x/(w*w))*min(1.,.0085/aa+.25);float du=exp(-x*x*70.)*smoothstep(.55,.95,n(vec3(p.x*34.,p.z*34.,float(i)*9.)))*(.5+.8*n(vec3(p.x*3.,p.z*3.,4.)))*smoothstep(1.5,7.,t);rg+=vec3(.42,.68,.80)*(ln*.62+du*.28);}
+  for(int i=0;i<12;i++){if(E[i].w<.02)continue;float x=r-E[i].y,da=mod(E[i].x-an,6.2832);float w=max(aa,.014);rg+=mix(vec3(.55,.86,1.),vec3(1.,.62,.25),S[i].y)*exp(-x*x/(w*w))*exp(-da*1.7)*1.7*S[i].w;
+   if(S[i].z>0.){float q=length(p-P[i].xyz),e=fract(T*.28);float rr=P[i].w*(1.2+e*2.4);rg+=vec3(.6,.92,1.)*exp(-pow((q-rr)/max(aa,.014),2.))*(1.-e)*(1.-e)*.8;}}
+  float tk=abs(fract(an*28.648)-.5),x=r-N1;rg+=vec3(.42,.66,.76)*step(abs(x),mod(floor(an*28.648),5.)<.5?.085:.04)*smoothstep(.40,.47,tk)*.5;rg+=vec3(.5,.8,.9)*.07*exp(-r*.9);
+  if(Q.w>0.){rg+=vec3(1.,.8,.5)*exp(-pow((r-Q.w)/.05,2.))*max(0.,1.-Q.w/3.6)*.8;}
+  float vis=t<tm?1.:(tm<1e3&&c.x>0.&&tm==c.x?.13:0.);col+=rg*vis*smoothstep(120.,40.,t);}
+ // свечение
+ if(c.x<0.||tm<c.x)col+=(tc<tm+1.?1.:.25)*(mix(vec3(.20,.46,.58),vec3(1.,.5,.18)*1.3,CW)*exp(-(bc-.78)*5.)*.24+vec3(.9,.55,.28)*exp(-(bc-.78)*2.)*.07);
+ for(int i=0;i<12;i++){if(S[i].y<.01)continue;float a;float q=near(o,d,P[i].xyz,a);if(a<tm+P[i].w){col+=vec3(1.,.55,.2)*S[i].y*exp(-max(q-P[i].w,0.)*7.)*(.34+.12*sin(T*1.8));}}
+ for(int i=0;i<12;i++){float a;float q=near(o,d,G[i].xyz,a);if(a<tm+.02){int j=i/4;vec3 g=j==0?vec3(1.,.50,.26):j==1?vec3(.42,.95,.66):vec3(.66,.55,1.);float w=G[i].w;col+=(g*exp(-q*q/(w*w*7.))*.55+vec3(1.)*exp(-q*q/(w*w*.6))*1.2)*(1.-mod(float(i),4.)*.24);}}
+ if(Q.w<0.){float a;float q=near(o,d,Q.xyz,a);col+=vec3(1.,.75,.42)*exp(-q*q*900.)*3.+vec3(1.,.55,.2)*exp(-q*q*70.)*.6;}
+ col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14);col=pow(clamp(col,0.,1.),vec3(1./2.05));col+=(h(vec3(gl_FragCoord.xy,T))-.5)/200.;gl_FragColor=vec4(col,1.);}`;
+const cv = $('#stage'), gl = cv.getContext('webgl', {antialias: false, alpha: false, powerPreference: 'high-performance'}), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, Zm = 1.9;
+let U = null, W, Hh, q = 1, yaw = 1.35, tilt = innerWidth > 819 ? .5 : .8, zoom = 1, vy = 0, vt = 0, cam = null, last = 0, slow = 0, shown = 0, L = {}, view = {x: 0, y: 0, w: 1, h: 1}, aim = null, home = null, skyOn = 0, skyAt = 0, star = null, nextStar = 5, pick = () => null; const hands = new Map(); let moved = 0, gap0 = 0;
+if (gl){ const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x; }, p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}')); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); if (gl.getProgramParameter(p, gl.LINK_STATUS)) U = k => k in L ? L[k] : L[k] = gl.getUniformLocation(p, k);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0])); const im = new Image(); im.onload = () => { try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); skyAt = 1; } catch (e) {} }; im.src = 'sky.webp';
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); U = null; }); cv.addEventListener('webglcontextrestored', () => location.reload()); }
+function size(){ W = innerWidth; Hh = innerHeight; const p = $('#panel').getBoundingClientRect(); view = W > 819 ? {x: 460, y: 40, w: W - 490, h: Hh - 80} : {x: 0, y: 58, w: W, h: Math.max(210, p.top - 64)}; const k = Math.min(devicePixelRatio || 1, 2) * q, w = Math.round(W * k), h = Math.round(Hh * k); if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; if (gl) gl.viewport(0, 0, w, h); } }
+function fly(n){ if (n && !focus) home = [yaw, tilt, zoom]; if (n && !n.ghost && n.news){ read0[n.id] = n.sum; keep(); n.news = false; } focus = n; if (n) naming = null; zoom = 1; vy = vt = 0; aim = n ? [Math.atan2(n.p[2], n.p[0]) + 1.15, .3] : home ? [home[0], Math.max(.35, home[1])] : null; if (aim){ while (aim[0] - yaw > 3.1416) aim[0] -= 6.2832; while (aim[0] - yaw < -3.1416) aim[0] += 6.2832; } if (!n) home = null; ask(); }
+const mix = (a, b, k) => a + (b - a) * k, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = a => { const l = Math.hypot(...a); return a.map(x => x / l); };
+function draw3(ms, dt){
+  now = ms / 1000; const T = now % 900, turn = calm ? 0 : now * .02, near = Math.min(1, dt * 3), outer = Math.max(3.1, ...nodes.map(n => n.r));
+  nodes.forEach(n => { const a = n.a + turn; n.g = a; n.p = [Math.cos(a) * n.r, 0, Math.sin(a) * n.r]; n.lit = mix(n.lit, n.ghost ? 0 : 1, near); n.w = mix(n.w, n.warm, near); n.pop = mix(n.pop, 1, near * .7); });
+  draw3.o = mix(draw3.o || outer, outer, near * .6); draw3.c = mix(draw3.c || 0, coreWarm, near); skyOn = mix(skyOn, skyAt, near * .5); const R = draw3.o, f = focus, K = Math.min(W, Hh), s = Math.min(view.w / (R * 2.42), view.h / (R * 2.2 * Math.abs(Math.sin(aim && !f ? aim[1] : tilt)) + 1.7)), want = {t: f ? f.p : [0, 0, 0], d: (f ? 6.6 * f.size : Zm / (s / K) + R * .25) / zoom, x: view.x + view.w / 2, y: view.y + view.h / 2};
+  if (!cam) cam = {t: [0, 0, 0], d: want.d * (calm ? 1 : 3), x: want.x, y: want.y}; const k = calm ? 1 : 1 - Math.exp(-dt * 3.2); for (let i = 0; i < 3; i++) cam.t[i] = mix(cam.t[i], want.t[i], k); cam.d = mix(cam.d, want.d, k); cam.x = mix(cam.x, want.x, k); cam.y = mix(cam.y, want.y, k);
+  if (aim){ yaw = mix(yaw, aim[0], k); tilt = mix(tilt, aim[1], k); if (Math.abs(yaw - aim[0]) + Math.abs(tilt - aim[1]) < .002) aim = null; }
+  const O = [cam.t[0] + Math.cos(yaw) * Math.cos(tilt) * cam.d, cam.t[1] + Math.sin(tilt) * cam.d, cam.t[2] + Math.sin(yaw) * Math.cos(tilt) * cam.d], D3 = unit(cam.t.map((x, i) => x - O[i])), X = unit(cross(D3, [0, 1, 0])), Y = cross(X, D3);
+  const at = p => { const v = p.map((x, i) => x - O[i]), z = dot(v, D3); return [cam.x + dot(v, X) / z * Zm * K, cam.y - dot(v, Y) / z * Zm * K, z]; };
+  if (U){ const r = cv.width / W, P = new Float32Array(60), S = new Float32Array(60), E = new Float32Array(48), H = new Float32Array(6), G = []; nodes.forEach((n, i) => { P.set([...n.p, n.size * n.pop], i * 4); S.set([n.kind, n.w, n.news ? 1 : 0, n.lit], i * 4); E.set([n.g, n.r, n.w, n.lit], i * 4); H[n.ring] = n.r; });
+    const m = nodes.find(n => n.kids); if (m) m.kids.slice(0, 3).forEach((_, i) => { const g = i * 2.1 + T * (calm ? 0 : .10), e = m.size + .28 + i * .06; P.set([m.p[0] + Math.cos(g) * e, Math.sin(g) * e * .22, m.p[2] + Math.sin(g) * e, .09 - i * .008], 48 + i * 4); S.set([8, 0, 0, 1], 48 + i * 4); });
+    Object.keys(LIGHT).forEach((n, i) => { const j = D.jobs.find(j => j.to === n && j.status === 'взял'), o = j && nodes.find(x => x.id === j.where || x.t === j.where || (x.kids || []).some(k => k.id === j.where || k.title === j.where)) || {p: [0, 0, 0], size: .78}, e = o.size + .14; for (let q = 0; q < 4; q++){ const g = T * (calm ? 0 : o.size > .7 ? .5 : 1.1) + i * 2.1 - q * .075 / (o.size + .5), c = .5 + i * .55; G.push(o.p[0] + Math.cos(g) * e, Math.sin(g) * e * Math.sin(c), o.p[2] + Math.sin(g) * e * Math.cos(c), .02 * (1 - q * .16)); } });
+    const u = (now - spark) / 1.5, to = nodes.find(n => n.id === 'idei') || {p: [0, 0, 0]}; let Q = [0, 0, 0, 0]; if (u < 1){ const e = u * u * (3 - 2 * u), a = O.map((x, i) => x + D3[i] * cam.d * .5 - Y[i] * cam.d * .22); Q = [mix(a[0], to.p[0], e), mix(a[1], 0, e) + Math.sin(e * 3.14) * .7, mix(a[2], to.p[2], e), -1]; } else if (u < 2.8) Q = [0, 0, 0, (u - 1) * 2.6];
+    if (!calm && now > nextStar){ star = [now, .2 + Math.random() * .7, .2 + Math.random() * .8]; nextStar = now + 7 + Math.random() * 10; } const v = star ? (now - star[0]) / .9 : 2, M = v < 1 ? [star[1] - .5 + v * .55, star[2] - v * .24, 0, Math.sin(v * 3.14)] : [0, 0, 0, 0];
+    gl.uniform2f(U('C'), cam.x * r, cv.height - cam.y * r); for (const [k, x] of [['K', K * r], ['Z', Zm], ['T', T], ['N1', R + .52], ['CW', draw3.c], ['SK', skyOn]]) gl.uniform1f(U(k), x); for (const [k, x] of [['O', O], ['X', X], ['Y', Y], ['D', D3]]) gl.uniform3fv(U(k), x); for (const [k, x] of [['P', P], ['S', S], ['E', E], ['G', G], ['Q', Q], ['M', M]]) gl.uniform4fv(U(k), x); gl.uniform1fv(U('H'), H); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  const B = nodes.map(n => { const v = at(n.p), rad = n.size / v[2] * Zm * K, w = n.bw || (n.bw = n.b.offsetWidth), h = n.line ? 40 : 26; return {n, on: v[2] > .3 && v[0] > -20 && v[0] < W + 20, x: Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, v[0])), y: v[1] < cam.y - 24 ? v[1] - rad - h - 3 : v[1] + rad + 1, w, h}; }).sort((a, b) => a.y - b.y);
+  for (let r = 0; r < 4; r++) for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++){ const a = B[i], c = B[j], ox = (a.w + c.w) / 2 - Math.abs(a.x - c.x), oy = a.y + a.h - c.y; if (ox > 0 && oy > 0 && c.y + c.h > a.y) c.y += oy; }
+  const floor = W > 819 ? Hh : view.y + view.h + 10; for (const o of B){ const n = o.n; n.oy = n.oy == null ? o.y : mix(n.oy, o.y, .35); n.b.style.transform = `translate(${(o.x - o.w / 2).toFixed(1)}px,${n.oy.toFixed(1)}px)`; const v = !focus && o.on && n.oy > 50 && n.oy + o.h < floor; n.b.style.opacity = v ? 1 : 0; n.b.style.visibility = v ? '' : 'hidden'; }
+  pick = p => { let m = null, e = 30; nodes.forEach(n => { const v = at(n.p); if (v[2] < .3) return; const g = Math.hypot(v[0] - p[0], v[1] - p[1]) - n.size / v[2] * Zm * K; if (g < e){ e = g; m = n; } }); return m; };
 }
-cv.onpointerdown = e => { hold = {x: e.clientX, s: spin, t: e.timeStamp, v: e.clientX}; try { cv.setPointerCapture(e.pointerId); } catch (x) {} };
-cv.onpointermove = e => { if (!hold) return; spin = hold.s + (e.clientX - hold.x) / R; vel = (e.clientX - hold.v) / R / Math.max(8, e.timeStamp - hold.t); hold.v = e.clientX; hold.t = e.timeStamp; if (calm) frame(e.timeStamp); };
-cv.onpointerup = cv.onpointercancel = () => hold = null;
-let last = 0; addEventListener('resize', () => { const w = document.documentElement.clientWidth; if (w !== last || w > 819){ last = w; size(); } });
-size(); last = W; if (document.fonts) document.fonts.ready.then(tags);
-if (!calm){ let n = 0; const loop = t => { requestAnimationFrame(loop); if (t - n < 30 || document.hidden || (!big && scrollY > H)) return; n = t; frame(t); }; requestAnimationFrame(loop); }
-ask(); team();
+const spread = () => { const [a, b] = [...hands.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }, zoomTo = z => zoom = Math.max(focus ? .5 : .32, Math.min(focus ? 1.8 : 3.2, z));
+cv.onpointerdown = e => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); hands.set(e.pointerId, [e.clientX, e.clientY]); if (hands.size === 1) moved = 0; else { moved = 99; gap0 = spread() / zoom; } aim = null; vy = vt = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {} };
+cv.onpointermove = e => { const h = hands.get(e.pointerId); if (!h) return; const dx = e.clientX - h[0], dy = e.clientY - h[1]; hands.set(e.pointerId, [e.clientX, e.clientY]); if (hands.size > 1) return zoomTo(spread() / gap0); moved += Math.hypot(dx, dy); if (moved < 6) return; yaw += vy = dx * .006; tilt = Math.max(-1.35, Math.min(1.45, tilt + (vt = dy * .005))); };
+cv.onpointerup = cv.onpointercancel = e => { hands.delete(e.pointerId); if (e.type === 'pointerup' && moved < 8 && !hands.size){ const n = pick([e.clientX, e.clientY]); if (n && n !== focus) fly(n); else if (!n && focus) fly(null); } };
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomTo(zoom * Math.exp(-e.deltaY * .0016)); }, {passive: false}); cv.ondblclick = () => { zoom = 1; aim = [1.35, .8]; };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').open && (focus || naming)){ naming = null; fly(null); } }); addEventListener('resize', size);
+function loop(ms){ requestAnimationFrame(loop); if (document.hidden || $('#sheet').open || ms - last < 30) return; const gap = ms - last, dt = Math.min(.1, gap / 1000); last = ms; if (!hands.size && !aim){ yaw += vy; tilt = Math.max(-1.35, Math.min(1.45, tilt + vt)); vy *= .94; vt *= .9; } draw3(ms, dt); if (gap > 400) shown = 0; if (++shown > 12 && !window.STILL){ slow = mix(slow || 33, gap, .1); if (slow > 46 && q > .4){ q *= .8; slow = 33; shown = 0; size(); } } }
+const all = () => sheet('Направления', '', list(nodes.map(n => [n.t, n.ghost ? 'место под будущее' : n.line || 'всё спокойно', n.warm ? 'busy' : '', () => { $('#sheet').close(); fly(n); }]), ''));
+$('#plus').onclick = () => { focus = null; naming = {}; ask(); }; $('#menu').onclick = () => { const m = () => sheet('Меню', '', list([['Направления', 'все списком', '', () => sub(m, all)], ['Мысли', 'что ты вкинул и что с этим стало', '', () => sub(m, mind)], ['Идеи', 'разборы и итоги', '', () => sub(m, ideas)], ['Журнал', 'кто что сделал', '', () => sub(m, news)]], '')); m(); };
+sync(); ask(); team(); size(); if (document.fonts) document.fonts.ready.then(() => nodes.forEach(n => n.bw = 0)); requestAnimationFrame(loop);
 /* СВЯЗЬ СО ШТАБОМ. Всё хранится в закрытом репозитории, ключ лежит только на этом устройстве */
 const REPO = 'https://api.github.com/repos/PapaMiro/shtab', KEY = 'shtab-key';
 let key = '', head = '', tag = '', busy = null; const seen = new Map();
@@ -201,6 +243,7 @@ async function api(path, opt = {}, k = key){
 }
 const un64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
 const to64 = t => { let s = ''; new TextEncoder().encode(t).forEach(c => s += String.fromCharCode(c)); return btoa(s); };
+async function make(path, text, message){ await api('/contents/' + path, {method: 'PUT', body: JSON.stringify({message, branch: 'main', content: to64(text)})}); }
 async function edit(path, change, message){ // если кто-то записал раньше нас, берём свежий файл и повторяем
   for (let i = 0; ; i++){ const f = await api('/contents/' + path + '?ref=main&t=' + Date.now()); try { await api('/contents/' + path, {method: 'PUT', body: JSON.stringify({message, branch: 'main', sha: f.sha, content: to64(change(un64(f.content)))})}); return; } catch (e) { if (e.code !== 409 || i > 3) throw e; await new Promise(r => setTimeout(r, 400 * (i + 1))); } }
 }
@@ -211,14 +254,14 @@ const day = d => { const m = d.match(/(\d\d)\.(\d\d)\.(\d{4})/); return m ? +new
 const IDS = {'novyy-god': 'ng'}, ORDER = ['dom', 'novyy-god', 'kuhnya', 'idei'];
 function read(files){
   const by = p => files.filter(f => f.path.startsWith(p)), jobs = [], questions = [];
-  for (const f of by('zadaniya/')){ const st = field(f.text, 'Статус'); if (!st) continue; const n = f.path.split('/')[1], s = ['нужен Сергей', 'Сергей ответил', 'готово', 'взял', 'новое'].find(x => st.startsWith(x)); if (!s) continue;
-    jobs.push({title: name(f.text), from: plain(field(f.text, 'От кого')).split(/[,(]/)[0].trim(), to: plain(field(f.text, 'Кому')).split(/[,(]/)[0].trim(), status: s, at: day(field(f.text, 'Дата')) + (parseInt(n) || 0), text: f.text});
+  for (const f of by('zadaniya/')){ const st = field(f.text, 'Статус'); if (!st) continue; const at = plain(field(f.text, 'Направление')), n = f.path.split('/')[1], s = ['нужен Сергей', 'Сергей ответил', 'готово', 'взял', 'новое'].find(x => st.startsWith(x)); if (!s) continue;
+    jobs.push({title: name(f.text), from: plain(field(f.text, 'От кого')).split(/[,(]/)[0].trim(), to: plain(field(f.text, 'Кому')).split(/[,(]/)[0].trim(), status: s, at: day(field(f.text, 'Дата')) + (parseInt(n) || 0), text: f.text, where: at});
     const said = [...f.text.matchAll(/Сергей в приложении: «(.*)»/g)].pop(), q = [...f.text.matchAll(/\*\*Вопрос Сергею:\*\* *(.*)/g)].pop();
-    if (s === 'нужен Сергей' || said) questions.push({id: f.path, text: q ? plain(q[1]) : name(f.text), from: jobs.at(-1).to, detail: plain((f.text.split('## Что сделать')[1] || '').replace(/^#+ /gm, '')).slice(0, 4000), answer: s === 'нужен Сергей' ? '' : said[1], createdAt: parseInt(n) || 0, closed: false}); }
+    if (s === 'нужен Сергей' || said) questions.push({id: f.path, where: at, text: q ? plain(q[1]) : name(f.text), from: jobs.at(-1).to, detail: plain((f.text.split('## Что сделать')[1] || '').replace(/^#+ /gm, '')).slice(0, 4000), answer: s === 'нужен Сергей' ? '' : said[1], createdAt: parseInt(n) || 0, closed: false}); }
   const T = by('agenty/').map(f => { const m = f.text.match(/\*\*Роль[.:]\*\* *(.*)/); return [name(f.text), m ? plain(m[1]) : '']; }), rank = n => (['Claude', 'Astra', 'Лу', 'Повар'].indexOf(n) + 1) || 9;
-  D.team = T.sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0])); $('#team').dataset.n = D.team.length % 3 === 1 ? 2 : 3;
+  D.team = T.sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0])); 
   D.jobs = jobs; D.questions = questions;
-  D.areas = by('napravleniya/').filter(f => field(f.text, 'Цель')).map(f => { const id = f.path.split('/')[1].replace('.md', ''), k = ORDER.indexOf(id); return {id: IDS[id] || id, title: name(f.text).replace(/ дома$/, ''), lead: plain(field(f.text, 'Ведёт')), now: plain(field(f.text, 'Сейчас')), next: plain(field(f.text, 'Следующий шаг')), order: k < 0 ? 9 : k}; });
+  D.areas = by('napravleniya/').filter(f => field(f.text, 'Цель')).map(f => { const id = f.path.split('/')[1].replace('.md', ''), k = ORDER.indexOf(id); return {id: IDS[id] || id, title: name(f.text).replace(/ дома$/, ''), lead: plain(field(f.text, 'Ведёт')), inside: plain(field(f.text, 'Внутри')), due: day(field(f.text, 'Срок')), text: f.text, now: plain(field(f.text, 'Сейчас')), next: plain(field(f.text, 'Следующий шаг')), order: k < 0 ? 9 : k}; });
   const I = {}; for (const f of by('idei/')){ const m = f.path.match(/^idei\/(.+?)(?:-(astra|claude|lu|spor))?\.md$/); if (!m || /^(README|mysli)$/.test(m[1])) continue; ((I[m[1]] ||= {})[m[2] || 'sum']) = f.text; }
   const idOf = {}; D.ideas = Object.entries(I).map(([id, p]) => { const t = p.sum || p.astra || p.claude || p.lu || p.spor, v = ((p.sum || '').match(/(?:\*\*|## )Вердикт[^:\n]*: *\**([^*\n]+)/) || [])[1];
     return idOf[id] = {id, title: name(t).replace(/ — .*$/, '').replace(/^Идея: /, ''), parts: p, verdict: v ? plain(v).replace(/\.$/, '') : '', said: '', step: p.sum ? 'done' : p.spor ? 'talk' : 'eval'}; });
@@ -231,7 +274,7 @@ async function pull(force){
     const tree = await api('/git/trees/' + log[0].sha + '?recursive=1'), want = tree.tree.filter(f => f.type === 'blob' && (/^(zadaniya|napravleniya|agenty|idei)\/[^/]+\.md$/.test(f.path) || f.path === 'vhodyashchie.md'));
     const files = await Promise.all(want.map(async f => { if (!seen.has(f.sha)) seen.set(f.sha, un64((await api('/git/blobs/' + f.sha)).content)); return {path: f.path, text: seen.get(f.sha)}; }));
     read(files); D.log = log.map(c => { const m = c.commit.message.split('\n')[0], w = m.match(/^([A-ZА-ЯЁ][\wа-яё]{1,14}): +(.*)$/), x = w ? w[2] : m; return {who: w ? w[1] : 'Штаб', text: x[0].toUpperCase() + x.slice(1), at: +new Date(c.commit.committer.date)}; }); head = log[0].sha;
-    for (const k of ['questions', 'jobs', 'inbox', 'areas']) draw[k]();
+    for (const k of ['questions', 'jobs']) draw[k]();
   }
   $('#sync').textContent = D.log[0] ? 'Последнее: ' + when(Math.max(...D.log.map(x => x.at))) : '';
 }
@@ -246,7 +289,8 @@ function setup(note){
     catch (e) { er.textContent = {1: 'Это не тот ключ. Нужен тот, что начинается с github_pat_', 2: 'Папка shtab открыта всем. Сделай её закрытой и попробуй ещё раз.', 3: 'Ключ только читает. Поставь для Contents доступ Read and write.', 401: 'GitHub не узнал ключ. Скопируй его ещё раз целиком.', 404: 'Ключ не видит папку shtab. Выбери её в Repository access.'}[e.code] || 'Нет связи с GitHub. Попробуй ещё раз.'; } b.disabled = false; });
   sheet('Подключить штаб', 'Один раз. Ключ останется только на этом телефоне, никому его не присылай.', ol, a, el('p', '', ''), i, b, er);
 }
-$('#news').onclick = () => sheet('Журнал', '', list(D.log.slice(0, 30).map(x => [x.text, x.who + ', ' + when(x.at)]), 'Пока тихо.'), btn('more', 'Убрать ключ с этого телефона', () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }));
+const news = () => sheet('Журнал', '', list(D.log.slice(0, 30).map(x => [x.text, x.who + ', ' + when(x.at)]), 'Пока тихо.'), btn('more', 'Убрать ключ с этого телефона', () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }));
+if (!key) key = window.DEMOKEY || '';
 if (key) tick(); else { $('#sync').textContent = 'Не подключён'; setup(); }
 setInterval(tick, 60000); document.addEventListener('visibilitychange', tick);
 </script>
