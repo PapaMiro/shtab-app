@@ -47,6 +47,7 @@ dialog ul{list-style:none;margin:12px 0 0;padding:0}dialog li{padding:14px 0;bor
 dialog li.go-in{padding:0}dialog li.go-in button{display:block;width:100%;padding:14px 26px 14px 0;min-height:52px;position:relative}dialog li.go-in button::after{content:'›';position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--ice);font-size:22px}
 .back{display:block;min-height:44px;padding-right:20px;color:var(--ice);font-weight:600}.dot{padding-left:16px;position:relative}.dot::before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--soft)}
 @media (min-width:820px){dialog{margin:auto;border-radius:22px;padding:30px 30px 34px}header{padding:22px 26px 0 34px}h1{font-size:25px}#sync{font-size:15px}#panel{left:34px;bottom:34px;width:410px}#panel::before{display:none}#names button{font-size:17px}#names small{font-size:14px}}
+.off{margin-left:20px;color:var(--soft)}.short,.short3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.short3{-webkit-line-clamp:3}
 </style>
 </head>
 <body>
@@ -74,7 +75,11 @@ const rich = t => { const out = []; for (const raw of t.replace(/^# .*$/m, '').s
   for (const m of src.matchAll(/\[([^\]]*)\]\((https:\/\/[^)\s]+)\)/g)){ e.append(plain(src.slice(at, m.index), 1)); const a = el('a', '', m[1]); a.href = m[2]; a.target = '_blank'; a.rel = 'noopener noreferrer'; e.append(a); at = m.index + m[0].length; } e.append(plain(src.slice(at), 1)); out.push(e); } return out; };
 /* ИДЕИ. Итог показываем, только если он правда записан в idei/ */
 const STEP = {done: ['итог готов', 'ok'], talk: ['Astra и Claude спорят', 'busy'], eval: ['оценивают', 'busy'], wait: ['ждёт разбора', 'busy']};
-const ideas = () => sheet('Идеи', '', list(D.ideas.map(i => [i.title, STEP[i.step][0] + (i.verdict ? ': ' + i.verdict : ''), STEP[i.step][1], () => sub(ideas, () => idea(i, ideas))]), 'Идей пока нет. Вкинь первую в строку внизу.'));
+const fresh1 = () => D.inbox.filter(i => i.status === 'new' && !i.idea).reverse();
+const thought = (i, parent) => i.idea ? idea(i.idea, parent) : sheet('Твоя мысль', i.date, el('p', '', i.text), el('h3', '', i.reply ? 'Ответ' : 'Что с ней'), ...(i.reply ? rich(i.reply) : [el('p', '', i.status === 'new' ? 'Сохранена в штабе, ждёт разбора.' : 'Разобрана.')]));
+const fate = i => i.idea ? STEP[i.idea.step][0] : i.status === 'new' ? 'ждёт разбора' : i.reply ? 'есть ответ' : 'разобрано';
+const line = (i, up) => [i.text, fate(i) + ', ' + i.date, i.status === 'new' ? 'busy' : 'ok', () => sub(up, () => thought(i, up))];
+const ideas = () => sheet('Идеи', '', list([...fresh1().map(i => line(i, ideas)), ...D.ideas.map(i => [i.title, STEP[i.step][0] + (i.verdict ? ': ' + i.verdict : ''), STEP[i.step][1], () => sub(ideas, () => idea(i, ideas))])], 'Идей пока нет. Вкинь первую в строку внизу.'));
 const idea = (i, parent) => { const again = () => idea(i, parent), k = []; if (i.said) k.push(el('h3', '', 'Твоими словами'), el('p', '', i.said)); if (i.verdict) k.push(el('h3', '', 'Вердикт'), el('p', '', i.verdict[0].toUpperCase() + i.verdict.slice(1)));
   const rows = [['sum', 'Итог от Лу'], ['astra', 'Оценка Astra'], ['claude', 'Оценка Claude'], ['spor', 'О чём спорили'], ['lu', 'Мысли Лу']].map(([p, n]) => [n, i.parts[p] ? 'открыть' : 'ещё нет', i.parts[p] ? 'ok' : '', i.parts[p] ? () => sub(again, () => sheet(n, i.title, ...rich(i.parts[p]))) : null]);
   sheet(i.title, STEP[i.step][0], ...k, list(rows, '')); };
@@ -85,8 +90,12 @@ const cap = t => t ? t[0].toUpperCase() + t.slice(1) : '', low = t => t ? t[0].t
 function ask(){
   const box = $('#ask'); if (focus || naming) return place(box); const all = D.questions.filter(q => !q.closed).sort((a, b) => a.createdAt - b.createdAt), wait = all.filter(q => !q.answer);
   if (writing && wait.some(q => q.id === writing) && box.querySelector('textarea')) return;
-  const q = wait[0]; box.className = 'card' + (q ? ' warm' : ''); const past = all.filter(q => q.answer);
-  if (!q){ const fresh = D.ideas.find(i => i.step === 'done'); box.replaceChildren(...(fresh ? [el('p', 'from', 'Свежий итог'), el('h2', '', fresh.title), el('p', 'tx', cap(fresh.verdict)), btn('more', 'Открыть разбор', () => idea(fresh, null))] : [el('h2', '', 'Вопросов к тебе нет')])); return size(); }
+  const q = wait.find(x => x.id === picked) || wait[0]; box.className = 'card' + (q ? ' warm' : ''); const past = all.filter(q => q.answer);
+  if (!q){ const gone = k => read0['off:' + k], off = k => btn('more off', 'Убрать со стола', () => { read0['off:' + k] = 1; keep(); ask(); say('Убрал. Найдёшь в меню «Мысли» и «Идеи».'); });
+    const told = [...D.inbox].reverse().find(i => i.reply && !gone(hash(i.date + i.text))), fresh = !told && D.ideas.find(i => i.step === 'done' && !gone(i.id + hash(i.parts.sum)));
+    if (told) box.replaceChildren(el('p', 'from', 'Ответ на твою мысль'), el('h2', 'short', told.text), el('p', 'tx short3', plain(told.reply.split('\n')[0])), btn('more', 'Читать ответ', () => thought(told, null)), off(hash(told.date + told.text)));
+    else if (fresh) box.replaceChildren(el('p', 'from', 'Свежий итог'), el('h2', '', fresh.title), el('p', 'tx', cap(fresh.verdict)), btn('more', 'Открыть разбор', () => idea(fresh, null)), off(fresh.id + hash(fresh.parts.sum)));
+    else box.replaceChildren(el('h2', '', 'Вопросов к тебе нет')); return size(); }
   const f = el('p', 'from'); f.append(el('span', '', 'Вопрос от ' + (q.from || 'агентов')), el('span', '', wait.length > 1 ? 'ещё ' + (wait.length - 1) : ''));
   box.replaceChildren(f, el('h2', '', q.text)); if (q.detail) box.append(btn('more', 'О чём речь', () => sheet(q.text, '', el('p', '', q.detail))));
   const b = el('div', 'btns');
@@ -102,15 +111,15 @@ function team(){
 }
 const agent = (n, role) => { const show = () => sheet(n, role, list(D.jobs.filter(j => j.to === n || j.from === n).sort((a, b) => (a.status === 'готово') - (b.status === 'готово') || b.at - a.at).slice(0, 14).map(j => [j.title, j.status + (j.to === n ? ', поручил ' + j.from : ', выполняет ' + j.to), tone[j.status], () => job(j, show)]), 'Заданий нет.')); show(); };
 const draw = {questions(){ sync(); ask(); }, jobs: team, inbox(){}, areas(){}};
-const mind = () => sheet('Твои мысли', 'Всё, что ты вкинул, и что с этим стало.', list([...D.inbox].sort((a, b) => b.createdAt - a.createdAt).map(i => [i.text, (i.idea ? STEP[i.idea.step][0] : i.status === 'new' ? 'ждёт разбора' : 'разобрано') + ', ' + i.date, i.status === 'new' ? 'busy' : 'ok', i.idea ? () => sub(mind, () => idea(i.idea, mind)) : null]), 'Пока пусто. Напиши или наговори что угодно в строку внизу.'));
+const mind = () => sheet('Твои мысли', 'Всё, что ты вкинул, и что с этим стало.', list([...D.inbox].reverse().slice(0, 60).map(i => line(i, mind)), 'Пока пусто. Напиши или наговори что угодно в строку внизу.'));
 
 $('#form').onsubmit = async e => { e.preventDefault(); const i = $('#text'), text = i.value.trim(), b = $('#form button'); if (!text || b.disabled) return; b.disabled = true; b.textContent = '…';
-  if (await save(async () => { await edit('vhodyashchie.md', t => t.trimEnd() + '\n\n- [ ] ' + stamp() + ', Сергей: ' + text.replace(/\s+/g, ' ') + '\n', 'Сергей: новая мысль'); await load(true); }, 'Мысль в штабе.')){ i.value = ''; i.blur(); fly(null); spark = now; } b.disabled = false; b.textContent = 'В штаб'; };
+  if (await save(async () => { await edit('vhodyashchie.md', t => t.trimEnd() + '\n\n- [ ] ' + stamp() + ', Сергей: ' + text.replace(/\s+/g, ' ') + '\n', 'Сергей: новая мысль'); await load(true); }, 'Записал. Лежит в «Идеях», ждёт разбора.')){ i.value = ''; i.blur(); fly(null); spark = now; } b.disabled = false; b.textContent = 'В штаб'; };
 
 /* КАРТА ЖИЗНИ. Планета это направление. Тёплый свет: ждёт ответа. Волна: есть новость. Полосатая: место под будущее */
 const LINKS = {'Быт': [['Доска дома', 'https://claude.ai/artifact/KnXcn3vdmF9fjpGT7kni5X'], ['Наша кухня', 'https://domashnee-menu-sergei.imaginativelight4.chatgpt.site']]};
 const FUTURE = [['puteshestviya', 'Путешествия'], ['plany', 'Планы'], ['dengi', 'Деньги']], KIND = {idei: 1, byt: 2, ng: 3, puteshestviya: 4, dengi: 5, plany: 6}, ROOM = [1, 2, 3, 3, 3], RAD = [1.72, 2.4, 3.1, 3.85, 4.6], TURN = [2.5, .35, 1.45, 2.2, .6];
-let nodes = [], focus = null, naming = null, now = 0, spark = -9, coreWarm = 0, read0 = {}; try { read0 = JSON.parse(localStorage.getItem('shtab-seen') || '{}'); } catch (e) {}
+let picked = null, nodes = [], focus = null, naming = null, now = 0, spark = -9, coreWarm = 0, read0 = {}; try { read0 = JSON.parse(localStorage.getItem('shtab-seen') || '{}'); } catch (e) {}
 const hash = t => { let h = 7; for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) | 0; return h; }, keep = () => { try { localStorage.setItem('shtab-seen', JSON.stringify(read0)); } catch (e) {} };
 const slug = t => { const m = {а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya'}; return [...t.toLowerCase()].map(c => c in m ? m[c] : c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40); };
 function sync(){
@@ -123,7 +132,7 @@ function sync(){
     n.kind = KIND[n.id] || [7, 4, 7, 6, 7][Math.abs(hash(n.id)) % 5] + (Math.abs(hash(n.id + 'x')) % 97) / 100; n.size = {idei: .33, byt: .42}[n.id] || .28 + (Math.abs(hash(n.id)) % 5) * .02;
     n.asks = ask.filter(q => where(q) === n); n.warm = n.asks.length ? 1 : 0; const sum = hash(n.id === 'idei' ? D.ideas.map(x => x.id + x.step).join() : (n.area ? [n.area] : n.kids || []).map(x => x.now + x.next).join()); if (!n.ghost && (first || !(n.id in read0))) read0[n.id] = sum; n.sum = sum; n.news = !n.ghost && read0[n.id] !== sum;
     const due = n.area && n.area.due, left = due ? Math.round((due - new Date().setHours(0, 0, 0, 0)) / 864e5) : -1, done = D.ideas.filter(x => x.step === 'done').length;
-    n.line = n.ghost ? '' : n.warm ? 'ждёт тебя' : n.news ? 'есть новость' : left === 0 ? 'сегодня' : left === 1 ? 'завтра' : left > 1 ? 'через ' + left + ' ' + ([11, 12, 13, 14].includes(left % 100) ? 'дней' : left % 10 === 1 ? 'день' : [2, 3, 4].includes(left % 10) ? 'дня' : 'дней') : n.kids ? (n.kids.length > 3 ? 'внутри ' + n.kids.length : n.kids.map(x => low(x.title)).join(', ')) : n.id === 'idei' && D.ideas.length ? (done === D.ideas.length ? 'итог готов' : 'в разборе ' + (D.ideas.length - done)) : ''; });
+    n.line = n.ghost ? '' : n.warm ? 'ждёт тебя' : n.news ? 'есть новость' : left === 0 ? 'сегодня' : left === 1 ? 'завтра' : left > 1 ? 'через ' + left + ' ' + ([11, 12, 13, 14].includes(left % 100) ? 'дней' : left % 10 === 1 ? 'день' : [2, 3, 4].includes(left % 10) ? 'дня' : 'дней') : n.kids ? (n.kids.length > 3 ? 'внутри ' + n.kids.length : n.kids.map(x => low(x.title)).join(', ')) : n.id === 'idei' && fresh1().length ? 'ждут разбора: ' + fresh1().length : n.id === 'idei' && D.ideas.length ? (done === D.ideas.length ? 'итог готов' : 'в разборе ' + (D.ideas.length - done)) : ''; });
   keep(); nodes = L.slice(0, 12); $('#names').replaceChildren(...nodes.map(n => { n.b = btn(n.ghost ? 'ghost' : n.warm ? 'wait' : '', n.t, () => fly(n)); if (n.line) n.b.append(el('small', '', n.line)); return n.b; }));
   if (focus) focus = nodes.find(n => n.id === focus.id) || null;
 }
@@ -136,7 +145,7 @@ function place(box){
   const n = focus, home = btn('home', '‹ Вся карта', () => fly(null)), b = el('div', 'btns'), out = [home, el('h2', '', n.t)]; box.className = 'card' + (n.warm ? ' warm' : '');
   if (n.ghost){ out.push(el('p', 'tx', 'Место готово. Начнём, и планета загорится.')); b.append(btn('yes wide', 'Начать', () => { naming = {t: n.t}; ask(); })); }
   else { if (n.area){ out.push(el('p', 'tx', cap(n.area.now))); if (n.area.next) out.push(el('p', 'tx', 'Дальше: ' + low(n.area.next))); }
-    if (n.asks.length) b.append(btn('yes wide', 'Ответить на вопрос', () => fly(null))); if (n.id === 'idei') b.append(btn('', 'Все идеи', ideas), btn('', 'Мысли', mind)); else if (n.area) b.append(btn('wide', 'Подробнее', () => info(n.area)));
+    if (n.asks.length) b.append(btn('yes wide', 'Ответить на вопрос', () => { picked = n.asks[0].id; fly(null); })); if (n.id === 'idei') b.append(btn('', 'Все идеи', ideas), btn('', 'Мысли', mind)); else if (n.area) b.append(btn('wide', 'Подробнее', () => info(n.area)));
     const K = n.kids || [], every = () => sheet(n.t, '', list(K.map(k => [k.title, k.now, '', () => sub(every, () => info(k))]), '')); (K.length > 4 ? K.slice(0, 3) : K).forEach(k => b.append(btn('', k.title, () => info(k)))); if (K.length > 4) b.append(btn('', 'Все ' + K.length, every)); (LINKS[n.t] || []).forEach(([t, u]) => { const a = el('a', '', t + ' ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; b.append(a); }); }
   out.push(b); box.replaceChildren(...out); size();
 }
@@ -265,7 +274,7 @@ function read(files){
   const I = {}; for (const f of by('idei/')){ const m = f.path.match(/^idei\/(.+?)(?:-(astra|claude|lu|spor))?\.md$/); if (!m || /^(README|mysli)$/.test(m[1])) continue; ((I[m[1]] ||= {})[m[2] || 'sum']) = f.text; }
   const idOf = {}; D.ideas = Object.entries(I).map(([id, p]) => { const t = p.sum || p.astra || p.claude || p.lu || p.spor, v = ((p.sum || '').match(/(?:\*\*|## )Вердикт[^:\n]*: *\**([^*\n]+)/) || [])[1];
     return idOf[id] = {id, title: name(t).replace(/ — .*$/, '').replace(/^Идея: /, ''), parts: p, verdict: v ? plain(v).replace(/\.$/, '') : '', said: '', step: p.sum ? 'done' : p.spor ? 'talk' : 'eval'}; });
-  D.inbox = [...(files.find(f => f.path === 'vhodyashchie.md') || {text: ''}).text.matchAll(/^- \[( |x|х)\] (\d\d\.\d\d\.\d{4}(?: \d\d:\d\d)?), [^:]*: (.*)((?:\n[ \t]+\S.*)*)/gm)].map((m, i) => { const l = m[4].match(/idei\/(.+?)(?:-(?:astra|claude|lu|spor))?\.md/), d = l && idOf[l[1]] || null; if (d) d.said = m[3]; return {text: m[3], date: m[2], idea: d, status: m[1] === ' ' ? 'new' : 'taken', createdAt: i}; });
+  D.inbox = [...(files.find(f => f.path === 'vhodyashchie.md') || {text: ''}).text.matchAll(/^- \[( |x|х)\] (\d\d\.\d\d\.\d{4}(?: \d\d:\d\d)?), [^:]*: (.*)((?:\n[ \t]+\S.*)*)/gm)].map((m, i) => { const l = m[4].match(/idei\/(.+?)(?:-(?:astra|claude|lu|spor))?\.md/), d = l && idOf[l[1]] || null; if (d) d.said = m[3]; const reply = (m[4].match(/Ответ: ([\s\S]*)/) || [])[1] || ''; return {text: m[3], date: m[2], idea: d, reply: cap(reply.replace(/\n[ \t]+/g, '\n').trim()), status: m[1] === ' ' ? 'new' : 'taken', createdAt: i}; });
 }
 function load(force){ if (busy) return force ? busy.then(() => load(true)) : busy; return busy = pull(force).finally(() => busy = null); }
 async function pull(force){
