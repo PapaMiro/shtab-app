@@ -311,16 +311,16 @@ async function pull(force){
 }
 const tick = async () => { if (!key || document.hidden) return; try { await load(); } catch (e) { if (e.code === 401 || e.code === 403 || e.code === 404) setup('Ключ не подходит или закончился. Создай новый.'); else $('#sync').textContent = 'Нет связи'; } };
 function setup(note){
-  const ol = el('ol'); ['Открой страницу ключей GitHub по ссылке ниже.', 'Название: Штаб. Срок: год.', 'Repository access: Only select repositories, выбери shtab.', 'Permissions: добавь Contents и поставь Read and write.', 'Нажми Generate token, скопируй ключ и вставь сюда.'].forEach(x => ol.append(el('li', '', x)));
-  const a = el('a', '', 'Страница ключей GitHub'); a.href = 'https://github.com/settings/personal-access-tokens/new'; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  const ol = el('ol'); ['Открой ссылку ниже, форма уже заполнена.', 'Repository access: Only select repositories, выбери shtab.', 'Внизу нажми Generate token, скопируй ключ и вставь сюда.'].forEach(x => ol.append(el('li', '', x)));
+  const a = el('a', '', 'Создать ключ на GitHub'); a.href = 'https://github.com/settings/personal-access-tokens/new?name=' + encodeURIComponent('Штаб ' + (matchMedia('(pointer:coarse)').matches ? 'телефон ' : 'компьютер ') + stamp().slice(0, 5)) + '&target_name=PapaMiro&expires_in=365&contents=write'; a.target = '_blank'; a.rel = 'noopener noreferrer';
   const i = el('input', 'key'); i.type = 'password'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Ключ GitHub'); i.placeholder = 'github_pat_…'; const er = el('p', 'err', note || '');
   const b = btn('go', 'Подключить', async () => { const k = i.value.trim(); if (!k) return; b.disabled = true; er.textContent = 'Проверяю…';
     try { if (!k.startsWith('github_pat_')) throw Object.assign(new Error(), {code: 1}); const r = await api('', {}, k); if (!r.private) throw Object.assign(new Error(), {code: 2}); if (!r.permissions || !r.permissions.push) throw Object.assign(new Error(), {code: 3});
       key = k; try { localStorage.setItem(KEY, k); } catch (e) {} head = tag = ''; $('#sheet').close(); await load(true); say('Штаб подключён.'); }
     catch (e) { er.textContent = {1: 'Это не тот ключ. Нужен тот, что начинается с github_pat_', 2: 'Папка shtab открыта всем. Сделай её закрытой и попробуй ещё раз.', 3: 'Ключ только читает. Поставь для Contents доступ Read and write.', 401: 'GitHub не узнал ключ. Скопируй его ещё раз целиком.', 404: 'Ключ не видит папку shtab. Выбери её в Repository access.'}[e.code] || 'Нет связи с GitHub. Попробуй ещё раз.'; } b.disabled = false; });
-  sheet('Подключить штаб', 'Один раз. Ключ останется только на этом телефоне, никому его не присылай.', ol, a, el('p', '', ''), i, b, er);
+  sheet('Подключить штаб', 'Один раз. Ключ останется только на этом устройстве, никому его не присылай.', ol, a, el('p', '', ''), i, b, er);
 }
-const news = () => sheet('Журнал', '', list(D.log.slice(0, 30).map(x => [x.text, x.who + ', ' + when(x.at)]), 'Пока тихо.'), btn('more', 'Убрать ключ с этого телефона', () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }));
+const news = () => sheet('Журнал', '', list(D.log.slice(0, 30).map(x => [x.text, x.who + ', ' + when(x.at)]), 'Пока тихо.'), btn('more', 'Убрать ключ с этого устройства', () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }));
 if (!key) key = window.DEMOKEY || '';
 if (key) tick(); else { $('#sync').textContent = 'Не подключён'; setup(); }
 setInterval(tick, 60000); document.addEventListener('visibilitychange', tick);
