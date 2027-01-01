@@ -1,2 +1,12 @@
-{ "name": "doska-doma", "private": true, "type": "module", "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" }, "devDependencies": { "wrangler": "^4" },
-  "cloudflare": { "bindings": { "GITHUB_TOKEN": { "description": "Необязательно. Ключ GitHub только к закрытому репозиторию штаба, чтобы помощники видели доску. Можно оставить пустым." } } } }
+{
+  "name": "doska-doma",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
