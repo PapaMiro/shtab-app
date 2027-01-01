@@ -2,11 +2,14 @@ import {DurableObject} from 'cloudflare:workers';
 import {newKeys, seal, vapid, okPush, b64} from './push.js';
 const PEOPLE = ['Сережа', 'Юля'], BOT = 'Claude', HOUR = 36e5, json = (x, s = 200, h = {}) => new Response(JSON.stringify(x), {status: s, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...h}});
 const hash = async s => b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), secret = () => b64(crypto.getRandomValues(new Uint8Array(24)));
+/* Код приглашения: 8 знаков без похожих букв, живёт час, срабатывает один раз */
+const AZ = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', code = () => { const c = Array.from(crypto.getRandomValues(new Uint8Array(8)), x => AZ[x & 31]).join(''); return c.slice(0, 4) + '-' + c.slice(4); }, norm = k => { const c = k.toUpperCase().replace(/[^0-9A-Z]/g, ''); return c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : k; };
 const PATH = /^(tasks|comments)\/([\w-]{1,80})$/;
 
 export default {async fetch(q, env){
   const u = new URL(q.url);
   if (u.pathname === '/manifest.json'){ const k = (u.searchParams.get('vhod') || '').replace(/[^\w-]/g, ''); return json({name: 'Доска дома', short_name: 'Доска', id: '/', start_url: k ? '/?vhod=' + k : '/', scope: '/', display: 'standalone', background_color: '#cdd3d4', theme_color: '#cdd3d4', lang: 'ru', icons: [{src: '/icon-180.png', sizes: '180x180', type: 'image/png'}, {src: '/icon-512.png', sizes: '512x512', type: 'image/png'}]}, 200, {'content-type': 'application/manifest+json'}); }
+  if (u.pathname === '/' && u.searchParams.has('vhod')){ const k = (u.searchParams.get('vhod') || '').replace(/[^\w-]/g, ''), r = await env.ASSETS.fetch(new Request(u.origin + '/', q)); return new Response((await r.text()).replace('href="/manifest.json"', 'href="/manifest.json?vhod=' + k + '"'), {headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer'}}); }
   if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(q);
   if (q.method !== 'GET' || q.headers.get('upgrade')){ const o = q.headers.get('origin'); if (o !== u.origin) return json({error: 'чужая страница'}, 403); }
   return env.DOSKA.get(env.DOSKA.idFromName('dom')).fetch(q);
@@ -29,7 +32,7 @@ export class Doska extends DurableObject {
     try {
       if (p === 'me') return json(me ? {who: me.who, owner: !!me.owner, push: !!me.sub, wake: !!me.wake, key: this.keys.pub} : {fresh: !this.kv('owned')});
       if (p === 'first' && q.method === 'POST'){ if (this.kv('owned')) return json({error: 'У доски уже есть хозяин. Попроси у него приглашение.'}, 403); const b = await body(); this.kv('owned', 1); const e = await this.enter(PEOPLE[0], 1, b.name); return json({who: PEOPLE[0]}, 200, e.set); }
-      if (p === 'invite' && q.method === 'POST'){ const b = await body(); this.db.exec('delete from inv where till<?', Date.now()); const r = this.all('delete from inv where h=? and till>? returning who', await hash(String(b.key || '')), Date.now())[0]; if (!r) return json({error: 'Приглашение уже сработало или устарело. Попроси новое.'}, 403); const own = this.all('select 1 from dev where who=? and owner=1', r.who).length, e = await this.enter(r.who, own ? 1 : 0, b.name); await this.push(PEOPLE[0], e.h, {title: 'Доска дома', body: 'Вход с нового устройства: ' + r.who, tag: 'vhod'}); return json({who: r.who}, 200, e.set); }
+      if (p === 'invite' && q.method === 'POST'){ const b = await body(), now = Date.now(), miss = (this.kv('miss') || []).filter(t => now - t < 6e5); if (miss.length >= 20) return json({error: 'Слишком много неверных кодов. Подожди десять минут.'}, 429); this.db.exec('delete from inv where till<?', now); const r = this.all('delete from inv where h=? and till>? returning who', await hash(norm(String(b.key || ''))), Date.now())[0]; if (!r) this.kv('miss', [...miss, now]); if (!r) return json({error: 'Код не подошёл: он уже сработал, устарел или с опечаткой.'}, 403); const own = this.all('select 1 from dev where who=? and owner=1', r.who).length, e = await this.enter(r.who, own ? 1 : 0, b.name); await this.push(PEOPLE[0], e.h, {title: 'Доска дома', body: 'Вход с нового устройства: ' + r.who, tag: 'vhod'}); return json({who: r.who}, 200, e.set); }
       if (!me) return json({error: 'нет входа'}, 401);
       if (p === 'ws'){ if (q.headers.get('upgrade') !== 'websocket') return json({error: 'ws'}, 426); const [a, b] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(b, [me.h]); this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); b.send(this.state()); return new Response(null, {status: 101, webSocket: a}); }
       if (p === 'state') return new Response(this.state(), {headers: {'content-type': 'application/json', 'cache-control': 'no-store'}});
@@ -41,7 +44,7 @@ export class Doska extends DurableObject {
       if (p === 'probe'){ const n = await this.push(me.who, null, {title: 'Доска дома', body: 'Уведомления работают', tag: 'proba'}, me.h); return json({ok: n}); }
       if (p === 'out'){ this.db.exec('delete from dev where h=?', me.h); return json({ok: 1}, 200, {'set-cookie': 'd=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict'}); }
       if (!me.owner) return json({error: 'Это делает хозяин доски.'}, 403);
-      if (p === 'newinvite'){ if (!PEOPLE.includes(b.who)) return json({error: 'кого?'}, 400); const k = secret(); this.db.exec('insert into inv values(?,?,?)', await hash(k), b.who, Date.now() + HOUR); return json({link: u.origin + '/?vhod=' + k}); }
+      if (p === 'newinvite'){ if (!PEOPLE.includes(b.who)) return json({error: 'кого?'}, 400); const k = code(); this.db.exec('insert into inv values(?,?,?)', await hash(k), b.who, Date.now() + HOUR); return json({link: u.origin + '/?vhod=' + k, code: k}); }
       if (p === 'drop'){ const d = this.all('select h from dev where rowid=?', b.id | 0)[0]; if (d){ this.db.exec('delete from dev where h=?', d.h); for (const w of this.ctx.getWebSockets(d.h)) w.close(4001, 'вход закрыт'); } return json({ok: 1}); }
       if (p === 'load'){ if (this.docs('tasks').length) return json({error: 'На доске уже есть дела.'}, 400); for (const c of ['tasks', 'comments']) for (const x of b[c] || []) if (PATH.test(c + '/' + x.id)) this.put(c, x.id, x.data); this.tell(); return json({ok: 1}); }
       return json({error: 'нет такого'}, 404);
