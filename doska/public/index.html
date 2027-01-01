@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ru" data-skin="marker">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Доска дома</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Доска"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="claude:search" content="Общая доска домашних дел для двоих и помощника Claude с четырьмя обликами на выбор: белая маркерная доска со стикерами от руки, зелёная школьная доска с листками под круглыми магнитами, зелёный экран старого терминала и неоновый город. Дела свободные, в работе и готовые, карточки перелетают между колонками, цвет показывает, кто взял. Похоже на канбан.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Exo+2:wght@500;600&family=PT+Mono&family=Tektur:wght@500;700&family=Martian+Mono:wdth,wght@75,400..700&display=swap" rel="stylesheet">
+<style>
+/* Одна раскладка, четыре облика: marker, school, term, neon. Каждый целиком задаёт свой мир */
+:root{--wall:#cdd3d4;--ink:#222b3a;--soft:#596372;--panel:#fff;--free:#ffe566;--yu:#ffb0c8;--se:#a5d9f7;--yut:#b3224f;--set:#17639a;--cl:#ffc79a;--clt:#a2490f;--on:#222b3a;
+  --head:"Caveat",cursive;--text:"Caveat",cursive;--ui:"Exo 2",system-ui,sans-serif;color-scheme:light}
+[data-skin=school]{--wall:#d8d2c6;--ink:#f5f7f0;--soft:#c3d8cb;--panel:#2c5846;--free:#f3e7b0;--yu:#ff9d9d;--se:#a9d4ff;--yut:#ffb9b9;--set:#b5daff;--cl:#ffc88a;--clt:#ffd39e;--on:#1a2b24;color-scheme:dark}
+[data-skin=term]{--wall:#020804;--ink:#7dffac;--soft:#4fc27e;--panel:#04150b;--free:#c9ffdc;--yu:#ffc65c;--se:#5fffa0;--yut:#ffc65c;--set:#5fffa0;--cl:#8fe6ff;--clt:#8fe6ff;--on:#03130a;
+  --head:"PT Mono",monospace;--text:"PT Mono",monospace;--ui:"PT Mono",monospace;color-scheme:dark}
+[data-skin=neon]{--wall:#04090f;--ink:#eefaff;--soft:#a3c0cb;--panel:#06131b;--free:#ffb648;--yu:#ff3f92;--se:#35dcff;--yut:#ff86ba;--set:#6fe7ff;--cl:#a88bff;--clt:#c5b2ff;--on:#050a0e;
+  --head:"Martian Mono",monospace;--text:"Martian Mono",monospace;--ui:"Martian Mono",monospace;--scan:repeating-linear-gradient(rgba(255,255,255,.045) 0 1px,transparent 1px 3px);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--wall);color:var(--ink);font:500 16px/1.4 var(--ui)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+</style>
+<style>.by .y,.by .s{display:none}</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<style>
+.wrap{position:relative;max-width:1140px;margin:0 auto;padding:18px 16px 40px}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+h1{margin:0;font:700 46px/1 var(--head)}
+#skins{display:flex;flex-wrap:wrap;gap:0 2px;justify-self:start}
+#skins button{border:1px solid transparent;background:none;min-height:40px;padding:0 9px;font:600 14px var(--ui);color:var(--soft)}
+#skins button[aria-pressed=true]{color:var(--ink);border-color:currentColor}
+.pad{display:flex;align-items:stretch}
+.pad input{flex:1;min-width:0;height:56px;border:0;background:none;padding:0 14px}
+.pad input::placeholder{color:inherit;opacity:.72}.pad input:focus{outline:none}
+.pad:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+.pad button{border:0;background:none;padding:0 16px;font:600 16px var(--ui)}
+.msg{margin:0;min-height:20px;font:500 14px/1.4 var(--ui);color:var(--soft)}
+@media (min-width:820px){.wrap{padding:30px 36px 48px}.top{grid-template-columns:minmax(0,1fr) auto;align-items:center}h1{font-size:60px}.pad{grid-column:1/-1;max-width:600px;width:100%}.msg{grid-column:1/-1}}
+</style>
+<main class="wrap">
+<header class="top">
+<h1>Доска дома</h1>
+<div id="skins" role="group" aria-label="Облик доски"><button type="button" data-k="marker">Маркер</button><button type="button" data-k="school">Школьная</button><button type="button" data-k="term">Терминал</button><button type="button" data-k="neon">Неон</button></div>
+<form class="pad" id="form" autocomplete="off">
+<input id="text" maxlength="160" placeholder="Что надо сделать?" aria-label="Новое дело" enterkeyhint="done">
+<button>Добавить</button>
+</form>
+<p class="msg" id="msg" role="status">Открываю доску…</p>
+</header>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 20px;
+  grid-template-areas:"hf hf" "free free" "hd hd" "dy ds" "dc dc" "hn hn" "ny ns" "nc nc"}
+.board h2{position:relative;display:flex;align-items:baseline;gap:10px;margin:0;padding:18px 0 4px;font:700 30px/1.1 var(--head)}
+.board h2 small{font:600 15px var(--ui);color:var(--soft);margin-left:8px;font-variant-numeric:tabular-nums}
+.board h2 button{margin-left:auto;border:0;background:none;min-height:40px;padding:0;font:600 14px var(--ui);text-decoration:underline;text-underline-offset:4px}
+.zone{position:relative;min-height:120px;padding:4px 0 12px;display:flex;flex-direction:column;gap:14px}
+.zone.free{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:16px;align-content:start}
+.who{align-self:flex-start;justify-self:start;border:0;background:none;padding:0;min-height:32px;text-align:left;cursor:default;margin:0;font:700 24px/1.1 var(--head)}.who small{font:600 13px var(--ui);margin-left:6px;opacity:.85}.who.c{color:var(--clt)}.who.y{color:var(--yut)}.who.s{color:var(--set)}
+.none{margin:0;grid-column:1/-1;color:var(--soft);font:500 15px/1.4 var(--ui)}
+@media (min-width:820px){
+ .board{grid-template-columns:1.25fr 1fr 1fr;gap:10px 40px;grid-template-rows:auto auto auto 1fr;grid-template-areas:"hf hd hn" "free dy ny" "free ds ns" "free dc nc"}
+ .zone{min-height:150px}}
+.note{--turn:0deg;position:relative;display:block;width:100%;border:0;text-align:left;padding:14px;font:600 17px/1.25 var(--text);transform:rotate(var(--turn));
+  overflow-wrap:anywhere;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.note .mag{display:none}.note.flying{z-index:6}.note.lifted{opacity:.25}
+.ghost{position:fixed;z-index:9;pointer-events:none;margin:0;transform:rotate(-4deg) scale(1.06)!important}
+
+/* Много дел: мельче стикеры, длинный текст обрезан, целиком виден по нажатию */
+.txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.note .txt{padding-right:2px}
+.more{align-self:flex-start;border:0;background:none;min-height:40px;padding:0;font:600 14px var(--ui);color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+#tabs{display:none}
+@media (max-width:819px){
+ #tabs{--tb:#fff;position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1.2fr 1.1fr 1fr;margin:0 -8px 14px;padding:6px 0;background:var(--tb)}
+ #tabs button{border:0;border-bottom:3px solid transparent;background:none;min-height:46px;padding:0 2px;font:700 16px/1 var(--head);color:var(--soft);white-space:nowrap}
+ #tabs b{font:600 13px var(--ui);margin-left:5px;font-variant-numeric:tabular-nums}
+ #tabs button[aria-pressed=true]{color:var(--ink);border-color:currentColor}
+ [data-skin=marker] #tabs button,[data-skin=school] #tabs button{font-size:23px}
+ [data-skin=school] #tabs{--tb:#2f5b49}[data-skin=term] #tabs{--tb:#04150b;margin:12px 0;border:1px solid #1f6b3f}[data-skin=term] #tabs button{font-size:14px}[data-skin=neon] #tabs{--tb:rgba(3,13,19,.9);margin-top:12px;border-top:1px solid rgba(120,225,255,.45);border-bottom:1px solid rgba(120,225,255,.2)}[data-skin=neon] #tabs button{font-size:12.5px;font-weight:600;font-stretch:75%}[data-skin=neon] #tabs button[aria-pressed=true]{color:#ffd696;text-shadow:0 0 12px var(--free);border-color:var(--free);background:linear-gradient(transparent 30%,rgba(255,182,72,.24))}
+ .top{gap:10px}.msg:empty{display:none}
+ .board h2{display:none!important}.board[data-tab=done] h2.hn:has(button:not([hidden])){display:flex!important;padding:0!important;margin:0!important;border:0!important;background:none!important}
+ .board h2.hn span,.board h2.hn::before{display:none!important}
+ .board .zone{display:none}
+ .board[data-tab=todo] .zone[data-s=todo]{display:grid}
+ .board[data-tab=doing] .zone[data-s=doing],.board[data-tab=done] .zone[data-s=done]{display:flex}
+ .board .zone.free{min-height:46vh}.board .zone:not(.free){min-height:190px}.board .zone.k{min-height:96px}
+ .who{cursor:pointer;min-height:40px}
+ .board .zone.k,.board[data-solo] .zone:not(.free){display:none}
+ .board[data-tab=doing] .zone.k[data-s=doing],.board[data-tab=done] .zone.k[data-s=done]:not(.nil){display:grid;grid-template-columns:1fr 1fr;align-content:start}
+ .zone.k>.who,.zone.k>.none{grid-column:1/-1}
+ .board[data-solo] .zone:not(.free){display:none!important}
+ .board[data-tab=doing] .zone.solo[data-s=doing],.board[data-tab=done] .zone.solo[data-s=done]{display:grid!important;grid-template-columns:1fr 1fr;align-content:start;grid-area:auto/1/auto/-1!important;min-height:46vh}
+ .zone.solo>.who{grid-column:1/-1}.board .zone.solo.l::before{display:none}
+ .board.dense .zone.free{grid-template-columns:1fr 1fr!important}
+}
+.extra{display:block;margin-top:6px;font:500 13px/1.25 var(--ui);opacity:.85;overflow-wrap:anywhere}
+@media (min-width:820px){.zone.many{display:grid;grid-template-columns:1fr 1fr;align-content:start}.zone.many>.who,.zone.many>.more{grid-column:1/-1}.zone.k.nil[data-s=done]{min-height:0}.board.dense .zone.free{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}}
+.puff{position:fixed;z-index:9;pointer-events:none;margin:0}
+
+/* МАРКЕР */
+[data-skin=marker] .wrap{margin:8px;background:linear-gradient(115deg,#fff 0 38%,#f6f9fa 46%,#fff 54%);border:9px solid #aeb7bb;border-color:#c3cacd #9fa9ae #8c979d #b4bdc1;border-radius:7px;
+  box-shadow:0 14px 30px -8px rgba(34,43,58,.45),inset 0 2px 7px rgba(34,43,58,.22)}
+@media (min-width:1180px){[data-skin=marker] .wrap{margin:22px auto}}
+[data-skin=marker] h1{justify-self:start;color:#1d3f91;font-size:54px;padding-bottom:14px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20300%2016%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M4%209C70%203%20150%205%20296%206C210%208%20130%2010%2070%2013%27%20fill%3D%27none%27%20stroke%3D%27%23d23b52%27%20stroke-width%3D%273.5%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") bottom/100% 15px no-repeat}
+[data-skin=marker] .zone.k::after{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20300%2010%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M3%206C60%203%20110%208%20160%205S250%204%20297%206%27%20fill%3D%27none%27%20stroke%3D%27%232b3440%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/100% 100% no-repeat}[data-skin=marker] .zone.k,[data-skin=school] .zone.k{padding-top:22px}
+[data-skin=school] .zone.k::after{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20300%2010%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M3%206C60%203%20110%208%20160%205S250%204%20297%206%27%20fill%3D%27none%27%20stroke%3D%27%23f5f7f0%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/100% 100% no-repeat}
+[data-skin=marker] .pad{background:var(--free);box-shadow:0 10px 12px -9px rgba(34,43,58,.55)}
+[data-skin=marker] .pad input{font:600 27px var(--text);color:#1c2f6b}
+[data-skin=marker] .zone.l::before{content:"";position:absolute;left:-15px;top:0;bottom:0;width:10px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2010%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M5%203C3%2040%207%2080%205%20110S4%20170%206%20197%27%20fill%3D%27none%27%20stroke%3D%27%232b3440%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/100% 100% no-repeat}
+[data-skin=marker] .board h2:not(:first-child)::before{content:"";position:absolute;left:0;right:0;top:2px;height:10px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20300%2010%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M3%206C60%203%20110%208%20160%205S250%204%20297%206%27%20fill%3D%27none%27%20stroke%3D%27%232b3440%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/100% 100% no-repeat}
+[data-skin=marker] .board h2:not(:first-child){margin-top:10px;padding-top:20px}
+@media (min-width:820px){[data-skin=marker] .zone:not(.free)::before{content:"";position:absolute;left:-25px;top:0;bottom:0;width:10px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2010%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M5%203C3%2040%207%2080%205%20110S4%20170%206%20197%27%20fill%3D%27none%27%20stroke%3D%27%232b3440%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/100% 100% no-repeat}
+ [data-skin=marker] .board h2:not(:first-child)::before{display:none}[data-skin=marker] .board h2:not(:first-child){margin-top:0;padding-top:18px}
+ [data-skin=marker] .zone:is(.l,.k){padding-top:22px}[data-skin=marker] .zone:is(.l,.k)::after{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20300%2010%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M3%206C60%203%20110%208%20160%205S250%204%20297%206%27%20fill%3D%27none%27%20stroke%3D%27%232b3440%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/100% 100% no-repeat}}
+[data-skin=marker] .note{--turn:var(--r);--c:var(--free);min-height:122px;padding:20px 13px 16px;font:600 25px/1.02 var(--text);color:#1c2f6b;
+  background:linear-gradient(180deg,rgba(60,50,0,.09),transparent 22%),linear-gradient(135deg,transparent 60%,rgba(255,255,255,.38)),var(--c);border-radius:1px 1px 16px 2px/1px 1px 5px 2px;
+  box-shadow:0 1px 1px rgba(34,43,58,.18),4px 13px 13px -9px rgba(34,43,58,.55)}
+[data-skin=marker] .note.y{--c:var(--yu)}[data-skin=marker] .note.s{--c:var(--se)}[data-skin=marker] .note.c{--c:var(--cl)}
+[data-skin=marker] .note.done{min-height:64px;font-size:21px;padding:13px 38px 12px 12px}
+[data-skin=marker] .note.done .mag{display:block;position:absolute;right:7px;top:8px;width:28px;height:28px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20preserveAspectRatio%3D%27xMidYMid%20meet%27%3E%3Cpath%20d%3D%27M3%2013L9%2020L21%204%27%20fill%3D%27none%27%20stroke%3D%27%231f9150%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/contain no-repeat}
+[data-skin=marker] .note.flying,[data-skin=marker] .ghost{box-shadow:0 26px 26px -10px rgba(34,43,58,.45)}
+[data-skin=marker] .zone.over{outline:3px dashed #1d3f91;outline-offset:3px}
+
+/* ШКОЛЬНАЯ */
+[data-skin=school] .wrap{margin:8px;border:12px solid;border-color:#b98a55 #a27443 #8a6036 #ad7e4b;border-radius:5px;box-shadow:0 14px 26px -8px rgba(50,35,15,.5),inset 0 2px 8px rgba(0,0,0,.45);
+  background:radial-gradient(ellipse 60% 22% at 25% 18%,rgba(255,255,255,.075),transparent),radial-gradient(ellipse 50% 20% at 80% 52%,rgba(255,255,255,.065),transparent),radial-gradient(ellipse 65% 16% at 35% 86%,rgba(255,255,255,.06),transparent),#2c5846}
+@media (min-width:1180px){[data-skin=school] .wrap{margin:22px auto}}
+[data-skin=school] h1{font-size:54px}
+[data-skin=school] .pad{border:2px solid #f5f7f0;border-radius:4px 7px 5px 8px}[data-skin=school] .pad input{font:600 26px var(--text)}
+[data-skin=school] .zone.l::before{content:"";position:absolute;left:-15px;top:0;bottom:0;width:10px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2010%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M5%203C3%2040%207%2080%205%20110S4%20170%206%20197%27%20fill%3D%27none%27%20stroke%3D%27%23f5f7f0%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/100% 100% no-repeat}
+[data-skin=school] .board h2:not(:first-child){margin-top:10px;padding-top:20px}
+[data-skin=school] .board h2:not(:first-child)::before{content:"";position:absolute;left:0;right:0;top:2px;height:10px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20300%2010%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M3%206C60%203%20110%208%20160%205S250%204%20297%206%27%20fill%3D%27none%27%20stroke%3D%27%23f5f7f0%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/100% 100% no-repeat}
+@media (min-width:820px){[data-skin=school] .zone:not(.free)::before{content:"";position:absolute;left:-25px;top:0;bottom:0;width:10px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2010%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M5%203C3%2040%207%2080%205%20110S4%20170%206%20197%27%20fill%3D%27none%27%20stroke%3D%27%23f5f7f0%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/100% 100% no-repeat}
+ [data-skin=school] .board h2:not(:first-child)::before{display:none}[data-skin=school] .board h2:not(:first-child){margin-top:0;padding-top:18px}
+ [data-skin=school] .zone:is(.l,.k){padding-top:22px}[data-skin=school] .zone:is(.l,.k)::after{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20300%2010%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M3%206C60%203%20110%208%20160%205S250%204%20297%206%27%20fill%3D%27none%27%20stroke%3D%27%23f5f7f0%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/100% 100% no-repeat}}
+[data-skin=school] .zone{padding-top:12px;gap:20px}
+[data-skin=school] .note{--turn:var(--r);--m:#2b3036;min-height:98px;padding:28px 13px 13px;font:600 25px/1.02 var(--text);color:#1f3580;
+  background:linear-gradient(rgba(86,132,190,.24) 1px,transparent 1px) 0 0/13px 13px,linear-gradient(90deg,rgba(86,132,190,.24) 1px,transparent 1px) 0 0/13px 13px,#fcfcf7;box-shadow:0 1px 2px rgba(0,0,0,.3),3px 10px 12px -6px rgba(0,0,0,.5)}
+[data-skin=school] .note.y{--m:#d5303c}[data-skin=school] .note.s{--m:#2565c7}[data-skin=school] .note.c{--m:#e08a1c}
+[data-skin=school] .note .mag{display:block;position:absolute;left:50%;top:-8px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.55),transparent 34%),var(--m);box-shadow:0 3px 4px rgba(0,0,0,.4)}
+[data-skin=school] .note.done{min-height:62px;font-size:21px;padding:24px 34px 10px 12px}
+[data-skin=school] .note.done::after{content:"";position:absolute;right:7px;bottom:8px;width:24px;height:24px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20preserveAspectRatio%3D%27xMidYMid%20meet%27%3E%3Cpath%20d%3D%27M3%2013L9%2020L21%204%27%20fill%3D%27none%27%20stroke%3D%27%231f9150%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/contain no-repeat}
+[data-skin=school] .note.flying,[data-skin=school] .ghost{box-shadow:0 26px 26px -8px rgba(0,0,0,.5)}
+[data-skin=school] .zone.over{outline:3px dashed #f5f7f0;outline-offset:3px}
+[data-skin=school] #what{font-size:32px;line-height:1.02}
+
+/* ТЕРМИНАЛ */
+[data-skin=term] body::after{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.5))}
+[data-skin=term] #bg{opacity:.42}
+[data-skin=term] .wrap{text-shadow:0 0 9px rgba(95,255,160,.4)}
+[data-skin=term] h1{font-size:34px;font-weight:400;text-transform:uppercase}[data-skin=term] h1::after{content:"";display:inline-block;width:.55em;height:.85em;margin-left:.2em;vertical-align:-.08em;background:var(--ink);animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+[data-skin=term] .top,[data-skin=term] .zone:not(.free),[data-skin=term] .board h2{background:var(--panel)}
+[data-skin=term] .top{border:1px solid var(--soft);border-radius:14px;padding:18px 14px 12px}
+[data-skin=term] .pad{border:1px solid var(--soft)}[data-skin=term] .pad::before{content:">";align-self:center;padding-left:12px;font-size:18px}[data-skin=term] .pad button{background:var(--ink);color:var(--on);text-shadow:none}
+[data-skin=term] .board{margin-top:14px;gap:8px 10px}[data-skin=term] .board h2{font-size:18px;font-weight:400;text-transform:uppercase;padding:8px 12px;margin-top:8px;border-left:5px solid var(--ink);align-items:center}
+[data-skin=term] .zone:not(.free){border:1px solid #1f6b3f;padding:12px 10px;gap:9px}[data-skin=term] .zone.free{gap:9px;padding:0;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+[data-skin=term] .who{font-size:16px;font-weight:400;text-transform:uppercase}
+[data-skin=term] .note{--k:var(--free);display:flex;gap:9px;padding:12px 10px;font-size:16px;font-weight:400;background:#052012;color:var(--k);border:1px solid var(--k);text-shadow:0 0 7px color-mix(in srgb,var(--k) 45%,transparent)}
+[data-skin=term] .note.y{--k:var(--yu)}[data-skin=term] .note.s{--k:var(--se)}[data-skin=term] .note.c{--k:var(--cl)}
+[data-skin=term] .note .mag{display:block;flex:none}[data-skin=term] .note .mag::before{content:"[ ]"}[data-skin=term] .note.doing .mag{display:none}[data-skin=term] .note.done .mag::before{content:"[x]"}
+[data-skin=term] .zone:not(.free) .note{font-size:15px}[data-skin=term] .note.done{border-color:transparent;background:none;padding:5px 0;opacity:.85}
+[data-skin=term] .note.flying,[data-skin=term] .ghost,[data-skin=term] .zone.over{box-shadow:0 0 24px color-mix(in srgb,var(--k,var(--ink)) 55%,transparent)}
+@media (hover:hover){[data-skin=term] .note:hover{background:var(--k);color:var(--on);text-shadow:none;opacity:1}}
+
+/* НЕОН */
+/* НЕОН: город посчитан в 3D (city-wide, city-tall), доска в нём светится голограммой */
+[data-skin=neon] body,[data-skin=neon] .wrap{font-stretch:75%}
+[data-skin=neon] #bg{background:linear-gradient(rgba(3,8,14,.3),rgba(3,8,14,.12) 40%,rgba(3,8,14,.34)),url(city-wide.webp) 50% 40%/cover}
+@media (max-aspect-ratio:1/1){[data-skin=neon] #bg{background-image:linear-gradient(rgba(3,8,14,.3),rgba(3,8,14,.12) 40%,rgba(3,8,14,.34)),url(city-tall.webp)}}
+[data-skin=neon] h1{width:min(100%,560px);aspect-ratio:1680/330;margin:-6px 0 -4px -8px;background:url(title.webp) 0 50%/100% auto no-repeat;color:transparent;font-size:20px;animation:buzz 11s linear infinite}
+@keyframes buzz{0%,61%,63.4%,88%,100%{opacity:1}61.6%{opacity:.45}62.2%{opacity:.95}62.7%{opacity:.35}88.5%{opacity:.6}89%{opacity:1}}
+@media (min-width:820px){[data-skin=neon] h1{width:640px}}
+[data-skin=neon] #skins button{font-size:12px;color:var(--ink);text-shadow:0 0 6px #000,0 0 12px #000}[data-skin=neon] #skins button[aria-pressed=true]{border-color:var(--se);background:rgba(4,24,32,.8);box-shadow:0 0 16px -3px var(--se),inset 0 0 14px -5px var(--se)}
+[data-skin=neon] .msg{font-size:13px;color:var(--ink);text-shadow:0 0 6px #000}
+[data-skin=neon] .pad{background:var(--scan),rgba(3,15,21,.8);border:1px solid rgba(120,225,255,.6);box-shadow:0 0 26px -6px var(--se),inset 0 0 26px -10px var(--se);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+[data-skin=neon] .pad::before{content:">";align-self:center;padding-left:14px;color:var(--se);font-weight:700;text-shadow:0 0 10px var(--se);animation:wait 1.2s steps(1) infinite}@keyframes wait{50%{opacity:.2}}
+[data-skin=neon] .pad input{font-size:16px;color:#d5f7ff;caret-color:var(--se)}[data-skin=neon] .pad:focus-within{outline:0;border-color:#c9f6ff;box-shadow:0 0 34px -3px var(--se),inset 0 0 26px -8px var(--se)}
+[data-skin=neon] .pad button{font-size:14px;font-weight:700;color:#ffe3b5;text-shadow:0 0 12px var(--free);border-left:1px solid rgba(255,182,72,.7);background:rgba(255,170,60,.2)}
+[data-skin=neon] .board h2{font-size:19px;font-weight:600;letter-spacing:.04em;text-shadow:0 0 14px rgba(110,225,255,.9),0 1px 8px #000}[data-skin=neon] .board h2 small{font-size:15px;color:#ffd08a}[data-skin=neon] .board h2 button{font-size:12px}
+[data-skin=neon] .zone{--z:var(--yu)}[data-skin=neon] .zone.l{--z:var(--se)}[data-skin=neon] .zone.k{--z:var(--cl)}[data-skin=neon] .zone.free{gap:12px}[data-skin=neon] .board{gap:12px}
+/* проекция: яркая линия сверху, от неё свет падает вниз */
+[data-skin=neon] .zone:not(.free){padding:14px 12px;gap:10px;background:var(--scan),linear-gradient(color-mix(in srgb,var(--z) 26%,transparent),transparent 92px),rgba(3,11,17,.7);border-top:1px solid color-mix(in srgb,var(--z) 60%,#fff);box-shadow:0 -10px 30px -12px var(--z);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+@media (min-width:820px){[data-skin=neon] .board{gap:14px 22px}}
+[data-skin=neon] .who{font-size:15px;font-weight:700;letter-spacing:.05em;text-shadow:0 0 14px var(--z)}[data-skin=neon] .who small{font-size:12px;color:var(--ink)}
+[data-skin=neon] .none{font-size:13px;color:#b9d3dc}
+[data-skin=neon] .note{--k:var(--free);min-height:84px;padding:12px 13px;font-size:14.5px;line-height:1.38;font-weight:500;color:color-mix(in srgb,var(--k) 16%,#fff);text-shadow:0 0 12px color-mix(in srgb,var(--k) 75%,transparent);
+  background:var(--scan),radial-gradient(120% 90% at 50% 108%,color-mix(in srgb,var(--k) 38%,transparent),transparent 72%),rgba(4,13,19,.82);border:1px solid color-mix(in srgb,var(--k) 72%,transparent);border-bottom:2px solid color-mix(in srgb,var(--k) 55%,#fff);box-shadow:0 7px 24px -7px var(--k),inset 0 0 20px -9px var(--k)}
+[data-skin=neon] .note.y{--k:var(--yu)}[data-skin=neon] .note.s{--k:var(--se)}[data-skin=neon] .note.c{--k:var(--cl)}
+[data-skin=neon] .note.done{min-height:0;padding:9px 12px;font-size:13px;color:var(--soft);text-shadow:none;background:rgba(4,13,19,.62);border-color:color-mix(in srgb,var(--k) 28%,transparent);box-shadow:none;text-decoration:line-through;text-decoration-color:var(--k)}
+[data-skin=neon] .note.flying,[data-skin=neon] .ghost,[data-skin=neon] .puff{color:#fff;background:var(--scan),color-mix(in srgb,var(--k) 62%,rgba(4,13,19,.7));box-shadow:0 0 46px 2px var(--k)}
+[data-skin=neon] .extra{font-size:12px}[data-skin=neon] .txt{-webkit-line-clamp:6}[data-skin=neon] .dense .note .txt{-webkit-line-clamp:4}[data-skin=neon] .board h2 button{margin-block:-10px}
+@media (max-width:819px){[data-skin=neon] .note{font-size:13.5px;padding:11px}[data-skin=neon] .dense .note{font-size:12.5px}}
+.acts:not(:has(.y)) .s,.acts:not(:has(.s)) .y{grid-column:1/-1}
+[data-skin=neon] .zone.over{outline:1px solid #fff;outline-offset:3px;box-shadow:0 0 40px var(--z)}
+[data-skin=neon] .dense .note{min-height:0;padding:9px 11px 10px;font-size:13px}
+[data-skin=neon] dialog{background:var(--scan),rgba(4,15,22,.94);border:1px solid rgba(120,225,255,.55);border-top:2px solid #c4f4ff;box-shadow:0 0 60px -8px var(--se),inset 0 0 50px -24px var(--se)}[data-skin=neon] #what{font-size:18px;line-height:1.35;text-shadow:0 0 14px rgba(90,220,255,.8)}
+[data-skin=neon] .acts button{--b:#8fdcf0;font-size:13.5px;color:#fff;border:1px solid var(--b);background:color-mix(in srgb,var(--b) 16%,transparent);text-shadow:0 0 12px var(--b);box-shadow:inset 0 0 20px -8px var(--b)}
+[data-skin=neon] .acts .ok{--b:var(--free)}[data-skin=neon] .acts .y{--b:var(--yu)}[data-skin=neon] .acts .s{--b:var(--se)}[data-skin=neon] .acts .c{--b:var(--cl)}[data-skin=neon] .acts .ok,[data-skin=neon] .acts .y,[data-skin=neon] .acts .s,[data-skin=neon] .acts .c{background:color-mix(in srgb,var(--b) 32%,transparent)}
+@media (hover:hover){[data-skin=neon] .note:not(.done):hover{border-color:#fff;box-shadow:0 8px 34px -4px var(--k),inset 0 0 30px -6px var(--k)}}
+[data-skin=marker] .dense .note{min-height:72px;padding:11px 10px 10px;font-size:20px}[data-skin=marker] .dense .note.done{min-height:0;padding:9px 32px 9px 10px;font-size:19px}
+[data-skin=school] .dense .note{min-height:68px;padding:20px 10px 9px;font-size:20px}[data-skin=school] .dense .note .mag{width:20px;height:20px;margin-left:-10px;top:-6px}
+.dense .zone,.dense .zone.free{gap:12px}[data-skin=term] .dense .zone,[data-skin=term] .dense .zone.free{gap:6px}.dense .note .txt{-webkit-line-clamp:3}
+[data-skin=term] .dense .note{padding:7px 8px;font-size:14px;gap:6px}
+</style>
+<nav id="tabs" aria-label="Колонки"><button type="button" data-t="todo">Свободные<b></b></button><button type="button" data-t="doing">В работе<b></b></button><button type="button" data-t="done">Готово<b></b></button></nav>
+<div class="board" id="board" data-tab="todo">
+ <h2 style="grid-area:hf"><span>Свободные<small id="cf"></small></span></h2>
+ <section class="zone free" style="grid-area:free" data-s="todo" data-o="" aria-label="Свободные дела"></section>
+ <h2 style="grid-area:hd"><span>Выполняется<small id="cd"></small></span></h2>
+ <section class="zone" style="grid-area:dy" data-s="doing" data-o="Юля" aria-label="Выполняет Юля"></section>
+ <section class="zone l" style="grid-area:ds" data-s="doing" data-o="Сережа" aria-label="Выполняет Сережа"></section>
+ <section class="zone k" style="grid-area:dc" data-s="doing" data-o="Claude" aria-label="Выполняет Claude"></section>
+ <h2 class="hn" style="grid-area:hn"><span>Готово<small id="cn"></small></span><button type="button" id="clear" hidden>Снять готовые</button></h2>
+ <section class="zone" style="grid-area:ny" data-s="done" data-o="Юля" aria-label="Готово у Юли"></section>
+ <section class="zone l" style="grid-area:ns" data-s="done" data-o="Сережа" aria-label="Готово у Сережи"></section>
+ <section class="zone k" style="grid-area:nc" data-s="done" data-o="Claude" aria-label="Готово у Claude"></section>
+</div>
+</main>
+
+<style>
+dialog{border:0;padding:24px 20px 28px;width:min(100%,460px);max-width:none;margin:auto auto 0;background:var(--panel);color:var(--ink);border-top:4px solid var(--free)}
+dialog::backdrop{background:rgba(5,9,14,.62)}@media (min-width:820px){dialog{margin:auto}}
+#what{margin:0 0 20px;font:600 22px/1.2 var(--text);overflow-wrap:anywhere;max-height:34vh;overflow:auto}[data-skin=marker] #what{font-size:32px;line-height:1.02;color:#1c2f6b}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts button{min-height:52px;border:1px solid var(--soft);font:600 16px var(--ui);padding:8px 12px;background:none}
+.acts .c{background:var(--cl)}.acts .y,.acts .s,.acts .c,.acts .ok{border-color:transparent;color:var(--on)}.acts .y{background:var(--yu)}.acts .s{background:var(--se)}
+dialog{max-height:88vh;overflow:auto}.lead{margin:-10px 0 16px;font:500 16px/1.4 var(--ui)}
+.opts{display:grid;gap:10px;margin:0 0 16px}.opt{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 10px;align-items:start;text-align:left;border:1px solid var(--soft);background:none;padding:12px;font:500 15px/1.35 var(--ui)}.opt b{font:600 17px/1.25 var(--ui);overflow-wrap:anywhere}.opt span{grid-column:2;overflow-wrap:anywhere}
+.opt::before{content:"";grid-row:1/span 2;width:24px;height:24px;border:2px solid currentColor}.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.opt[aria-pressed=true]::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M4%2013L10%2019L21%205%27%20fill%3D%27none%27%20stroke%3D%27%231f9150%27%20stroke-width%3D%274%27/%3E%3C/svg%3E") center/90% no-repeat,#fff;border-color:#1f9150}
+.opt.ro{cursor:default}.opt.ro:not([aria-pressed=true]){opacity:.75}
+dialog textarea{width:100%;min-height:92px;margin:0 0 14px;padding:12px;border:1px solid var(--soft);background:none;color:inherit;font:500 16px/1.4 var(--ui);resize:vertical}dialog textarea.big{min-height:190px}dialog label{display:block;margin:0 0 6px;font:600 14px var(--ui);color:var(--soft)}
+.tag{display:block;margin-top:8px;font:600 14px/1.25 var(--ui);overflow-wrap:anywhere}[data-skin=term] .note:has(.tag){flex-wrap:wrap}[data-skin=term] .tag{flex-basis:100%;margin-top:0}[data-skin=neon] .tag{font-size:12px}
+.acts .ok{background:var(--free);grid-column:1/-1}.acts .wide{grid-column:1/-1}
+/* Комментарии: последний виден на стикере, вся переписка внутри карточки */
+.say{display:flex;gap:6px;align-items:baseline;margin-top:8px;padding-top:7px;border-top:1px dashed color-mix(in srgb,currentColor 38%,transparent);font:500 13.5px/1.3 var(--ui);min-width:0}.say q{quotes:none;min-width:0;flex:1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.say b{font-weight:700}.say i{font-style:normal;flex:none;font-size:12px;font-variant-numeric:tabular-nums}
+.say.new i{background:#d5303c;color:#fff;border-radius:9px;padding:1px 7px;font-weight:700;text-shadow:none}[data-skin=term] .note:has(.say){flex-wrap:wrap}[data-skin=term] .note:has(.say) .txt{flex:1;min-width:0}[data-skin=term] .say{flex-basis:100%;margin-top:0}[data-skin=neon] .say{font-size:12px}
+.note.done .say{text-decoration:none;display:flex}
+#talk{margin:0 0 18px}#talk ol{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px;max-height:34vh;overflow:auto}#talk li{border-left:4px solid var(--soft);padding:2px 0 2px 10px;font:500 16px/1.35 var(--ui);overflow-wrap:anywhere;white-space:pre-wrap}#talk li.y{border-color:var(--yu)}#talk li.s{border-color:var(--se)}#talk li.c{border-color:var(--cl)}
+#talk li small{display:flex;align-items:center;gap:8px;font:600 13px var(--ui);color:var(--soft)}#talk li small button{margin-left:auto;border:0;background:none;min-height:32px;padding:0 4px;font:inherit;text-decoration:underline;text-underline-offset:3px}
+#talk textarea{min-height:52px;margin:0 0 8px;display:block}.by{display:flex;gap:8px}.by button{flex:1;min-height:46px;border:1px solid var(--soft);background:none;padding:0 8px;font:600 15px var(--ui)}.by .on{border-color:transparent;color:var(--on)}.by .y.on{background:var(--yu)}.by .s.on{background:var(--se)}.by .send{flex:1.4;background:var(--free);color:var(--on);border-color:transparent}#talk .err{margin:8px 0 0;font:500 14px/1.35 var(--ui)}
+.toast{position:fixed;left:16px;right:16px;bottom:18px;max-width:420px;margin:auto;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--wall);padding:6px 8px 6px 16px}
+.toast button{border:0;background:none;font-weight:600;min-height:44px;padding:0 12px;text-decoration:underline;text-underline-offset:4px}
+</style>
+<dialog id="sheet" aria-labelledby="what"><p id="what"></p><div id="body"></div><section id="talk" aria-label="Комментарии"></section><div class="acts" id="acts"></div></dialog>
+<div class="toast" id="toast" role="status" hidden><span></span><button type="button">Вернуть</button></div>
+
+<script src="/svyaz.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const zones = [...document.querySelectorAll('.zone')];
+const YU = 'Юля', SE = 'Сережа', CL = 'Claude';
+window.boardOpen = id => { if (!tasks.has(id)) return false; if (openId !== id){ if ($('sheet').open) $('sheet').close(); setTimeout(() => openSheet(id), 60); } return true; }; window.boardMe = w => { me = w; };
+let db = null, loaded = false, tasks = new Map(), openId = null, drag = null, pending = null, toastTimer;
+
+const say = t => { $('msg').textContent = t; };
+const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const nom = n => n || 'Ответ', plural = n => n + (n === 1 ? ' вариант' : n > 1 && n < 5 ? ' варианта' : ' вариантов');
+const head = o => { const m = String(o || '').match(/^(.{3,90}?)(?:[.:]\s+|\s[—–]\s)(.+)$/s); return m ? [m[1], m[2]] : [String(o || ''), '']; };
+function note(id, t){
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.id = id;
+  b.className = 'note ' + (t.status || 'todo') + (t.owner === YU ? ' y' : t.owner === SE ? ' s' : t.owner === CL ? ' c' : '');
+  b.style.setProperty('--r', (hash(id) % 7 - 3) * .55 + 'deg');
+  const m = document.createElement('span'); m.className = 'mag'; m.setAttribute('aria-hidden', 'true');
+  const x = document.createElement('span'); x.className = 'txt'; x.textContent = String(t.text || '');
+  if (t.note && t.status !== 'todo'){ const q = document.createElement('span'); q.className = 'extra'; q.textContent = String(t.note); x.append(q); }
+  b.append(m, x); const a = t.ask;
+  if (a && a.opts && t.status !== 'done'){ const g = document.createElement('span'); g.className = 'tag'; g.textContent = a.state === 'wait' ? 'Ждёт ответа: ' + (a.to === YU ? 'Юля' : a.to) : a.state === 'ok' ? '✓ ' + nom(a.to) + ': ' + plural((a.picks || []).length) + (a.noted ? '. ' + a.noted : '') : nom(a.to) + ' просит поменять'; b.append(g); }
+  const c = talk.get(id);
+  if (c && c.length){ const l = c[c.length - 1], fresh = news(id), w = document.createElement('span'), q = document.createElement('q'), k = document.createElement('b'), i = document.createElement('i'); w.className = 'say' + (fresh ? ' new' : ''); k.textContent = l.who + ': '; q.append(k, String(l.text || '')); i.textContent = fresh ? '+' + fresh : c.length > 1 ? c.length : ''; w.append(q, i); w.setAttribute('aria-label', 'Комментариев: ' + c.length + (fresh ? ', новых: ' + fresh : '') + '. ' + l.who + ': ' + l.text); b.append(w); }
+  return b;
+}
+
+/* Перелёт: запоминаем, где карточка была, и ведём её дугой на новое место */
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const from = new Map();
+let state = new Map(), lastSig = '', openDone = false, solo = '', tab = 'todo';
+function setTab(t){
+  tab = t; $('board').dataset.tab = t;
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+}
+setTab(tab);
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.t); });
+/* Колонка на другой вкладке: стикер улетает в её заголовок */
+function puff(n, a){
+  const b = document.querySelector('#tabs [data-t="' + n.closest('.zone').dataset.s + '"]').getBoundingClientRect();
+  const g = n.cloneNode(true); g.classList.add('puff'); g.removeAttribute('data-id'); g.style.cssText += `;left:${a.left}px;top:${a.top}px;width:${a.width}px`;
+  document.body.append(g);
+  const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
+  g.animate([{transform: 'none'}, {transform: `translate(${dx * .35}px,${dy * .35 - 40}px) rotate(${dx > 0 ? 9 : -9}deg) scale(1.08)`, offset: .4}, {transform: `translate(${dx}px,${dy}px) scale(.12)`, opacity: .5}], {duration: 680, easing: 'ease-in-out'}).finished.catch(() => {}).then(() => g.remove());
+}
+function remember(){
+  document.querySelectorAll('.board .note').forEach(n => { if (!from.has(n.dataset.id) && n.offsetParent) from.set(n.dataset.id, n.getBoundingClientRect()); });
+}
+function fly(){
+  const next = new Map([...tasks].map(([i, t]) => [i, t.status + '|' + (t.owner || '')]));
+  if (!calm.matches && loaded) document.querySelectorAll('.board .note').forEach(n => {
+    const id = n.dataset.id, a = from.get(id);
+    if (!a) return;
+    if (!n.offsetParent) { if (state.get(id) !== next.get(id)) puff(n, a); return; }
+    const b = n.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+    if (Math.abs(dx) + Math.abs(dy) < 3) return;
+    const r = getComputedStyle(n).getPropertyValue('--turn').trim() || '0deg';
+    if (state.get(id) === next.get(id)){
+      n.animate([{transform: `translate(${dx}px,${dy}px) rotate(${r})`}, {transform: `translate(0,0) rotate(${r})`}], {duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)'});
+      return;
+    }
+    const lift = Math.min(90, 30 + Math.hypot(dx, dy) * .16), side = dx > 0 ? 9 : -9;
+    n.classList.add('flying');
+    n.animate([
+      {transform: `translate(${dx}px,${dy}px) rotate(${r}) scale(1)`, easing: 'cubic-bezier(.3,0,.5,1)'},
+      {transform: `translate(${dx * .5}px,${dy * .5 - lift}px) rotate(${side}deg) scale(1.13)`, easing: 'cubic-bezier(.4,0,.3,1)', offset: .5},
+      {transform: `translate(0,0) rotate(${r}) scale(1)`}
+    ], {duration: 720}).finished.catch(() => {}).then(() => n.classList.remove('flying'));
+  });
+  from.clear(); state = next;
+}
+
+function render(){
+  if (drag && drag.on) { pending = true; return; }
+  pending = false;
+  const sig = loaded + JSON.stringify([...tasks].map(([i, t]) => [i, t.text, t.status, t.owner, t.note || '', t.doneAt || 0, t.ask || 0, (talk.get(i) || []).map(c => c.id + c.text), news(i)]).sort());
+  if (sig === lastSig) { from.clear(); return; }
+  lastSig = sig; remember();
+  const focus = document.activeElement && document.activeElement.dataset.id;
+  const all = [...tasks].sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
+  for (const z of zones){
+    const {s, o} = z.dataset;
+    let mine = all.filter(([, t]) => (t.status || 'todo') === s && (s === 'todo' || (t.owner || SE) === o));
+    if (s === 'done') mine = mine.sort((a, b) => (b[1].doneAt || 0) - (a[1].doneAt || 0));
+    z.textContent = '';
+    if (o){
+      const w = document.createElement('button'), q = document.createElement('small');
+      w.type = 'button'; w.className = 'who ' + (o === YU ? 'y' : o === SE ? 's' : 'c'); w.textContent = o; q.textContent = mine.length || ''; w.append(q);
+      w.setAttribute('aria-expanded', String(solo === o)); w.setAttribute('aria-label', o + ', дел: ' + mine.length);
+      if (solo === o) q.textContent = mine.length + ' · показать всех';
+      w.onclick = () => { solo = solo === o ? '' : o; if (matchMedia('(max-width:819px)').matches) { lastSig = ''; render(); } else solo = ''; };
+      z.append(w); z.classList.toggle('nil', !mine.length); z.classList.toggle('many', s === 'doing' && mine.length > 5); z.classList.toggle('solo', solo === o);
+    }
+    const hide = s === 'done' && !openDone ? Math.max(0, mine.length - 4) : 0;
+    mine.slice(0, mine.length - hide).forEach(([id, t]) => z.append(note(id, t)));
+    if (s === 'done' && mine.length > 4){
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'more';
+      b.textContent = openDone ? 'Свернуть' : 'Ещё ' + hide;
+      b.onclick = () => { openDone = !openDone; lastSig = ''; render(); }; z.append(b);
+    }
+    if (!mine.length && s === 'todo' && loaded){
+      const p = document.createElement('p'); p.className = 'none';
+      p.textContent = all.length ? 'Свободных дел нет, всё разобрали.' : 'Пока пусто. Первое дело можно записать сверху.';
+      z.append(p);
+    }
+    if (!mine.length && o === CL && s === 'doing' && loaded){
+      const p = document.createElement('p'); p.className = 'none'; p.textContent = 'Отдай сюда дело, и Claude займётся им.'; z.append(p);
+    }
+  }
+  const n = s => all.filter(([, t]) => (t.status || 'todo') === s).length || '';
+  $('cf').textContent = n('todo'); $('cd').textContent = n('doing'); $('cn').textContent = n('done');
+  $('clear').hidden = !n('done');
+  $('board').classList.toggle('dense', n('todo') > 6 || n('doing') > 6);
+  if (solo) $('board').dataset.solo = solo; else delete $('board').dataset.solo;
+  document.querySelectorAll('#tabs button').forEach(b => { b.lastElementChild.textContent = n(b.dataset.t); });
+  fly();
+  if (focus){ const f = document.querySelector('[data-id="' + CSS.escape(focus) + '"]'); if (f) f.focus({preventScroll: true}); }
+  if (openId && !tasks.has(openId)) $('sheet').close();
+}
+
+async function write(run, undo){
+  if (!db) return false;
+  render();
+  try { await run(); say(''); return true; }
+  catch (e){
+    undo(); render();
+    say(e && /grant|writer|permission|denied/i.test((e.code || '') + e.message)
+      ? 'Доска открыта только для просмотра. Нужен доступ на редактирование.'
+      : 'Не сохранилось. Проверь интернет и попробуй ещё раз.');
+    return false;
+  }
+}
+function move(id, status, owner){
+  const old = tasks.get(id);
+  if (!old || (old.status === status && (old.owner || '') === owner)) return;
+  const patch = {status, owner, doneAt: status === 'done' ? Date.now() : 0};
+  tasks.set(id, {...old, ...patch});
+  write(() => db.doc('tasks/' + id).update(patch), () => tasks.set(id, old));
+}
+async function take(ids, label){
+  const old = ids.filter(i => tasks.has(i)).map(i => [i, tasks.get(i)]);
+  const said = old.flatMap(([i]) => talk.get(i) || []);
+  old.forEach(([i]) => tasks.delete(i));
+  const ok = await write(() => Promise.all([...old.map(([i]) => db.doc('tasks/' + i).delete()), ...said.map(c => db.doc('comments/' + c.id).delete())]), () => old.forEach(([i, t]) => tasks.set(i, t)));
+  if (!ok) return;
+  $('toast').firstElementChild.textContent = label; $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 7000);
+  $('toast').lastElementChild.onclick = () => {
+    $('toast').hidden = true;
+    old.forEach(([i, t]) => tasks.set(i, t));
+    write(() => Promise.all([...old.map(([i, t]) => db.doc('tasks/' + i).set({...t})), ...said.map(({id, ...c}) => db.doc('comments/' + id).set(c))]), () => old.forEach(([i]) => tasks.delete(i)));
+  };
+}
+$('clear').onclick = () => take([...tasks].filter(([, t]) => t.status === 'done').map(([i]) => i), 'Готовые дела сняты');
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = $('text').value.trim();
+  if (!text) { $('text').focus(); return; }
+  if (!db) { say(loaded ? 'Чтобы добавлять дела, войди на доску.' : 'Доска ещё открывается, секунду.'); return; }
+  const id = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const t = {text, status: 'todo', owner: '', createdAt: Date.now(), doneAt: 0};
+  setTab('todo'); from.set(id, $('form').getBoundingClientRect());
+  tasks.set(id, t); $('text').value = '';
+  write(() => db.doc('tasks/' + id).set(t), () => { tasks.delete(id); if (!$('text').value) $('text').value = text; });
+});
+
+/* Согласование: один предлагает варианты, карточка летит ко второму и возвращается с ответом */
+const drafts = new Map();
+function change(id, patch){ const old = tasks.get(id); if (!old || !db) return Promise.resolve(false); tasks.set(id, {...old, ...patch}); return write(() => db.doc('tasks/' + id).update(patch), () => tasks.set(id, old)); }
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+function propose(id){
+  const t = tasks.get(id); if (!t) return; let by = t.owner === YU ? YU : SE; const old = t.ask && t.ask.opts ? t.ask : null; if (old && old.by) by = old.by; const to = by === YU ? SE : YU, who = to === YU ? 'Юле' : 'Сереже';
+  talkFor = null; $('talk').textContent = ''; openId = id; $('what').textContent = t.text; $('acts').textContent = ''; const l = make('label', '', 'Каждый вариант с новой строки'), a = make('textarea', 'big'); a.id = 'vars'; l.htmlFor = 'vars'; a.maxLength = 3000; a.placeholder = 'Первый вариант. Можно с пояснением\nВторой вариант'; a.value = drafts.get(id) || (old ? old.opts.join('\n') : ''); a.oninput = () => drafts.set(id, a.value);
+  const go = make('button', to === YU ? 'y wide' : 's wide', 'Отправить ' + who + ' на согласование'); go.type = 'button'; go.onclick = async () => { const opts = a.value.split('\n').map(x => x.replace(/^[\s•*\-–—]+|^\s*\d+[.)]\s+/g, '').trim()).filter(Boolean).slice(0, 8); if (!opts.length) return a.focus(); $('sheet').close(); if (await change(id, {status: 'doing', owner: to, doneAt: 0, ask: {by, to, opts, state: 'wait', picks: [], why: '', at: Date.now()}})) drafts.delete(id); };
+  const no = make('button', 'wide', 'Назад'); no.type = 'button'; no.onclick = () => openSheet(id);
+  $('body').replaceChildren(l, a); $('acts').append(go, no); if (!$('sheet').open) $('sheet').showModal(); a.focus();
+}
+function answer(t, id){
+  const a = t.ask, picks = new Set(a.picks || []), wait = a.state === 'wait', box = make('div', 'opts'), out = [make('p', 'lead', wait ? a.to + ', что подходит? Можно несколько.' : a.state === 'ok' ? a.to + ' согласовала эти варианты'.replace('согласовала', a.to === YU ? 'согласовала' : 'согласовал') : a.to + ' просит поменять' + (a.why ? ': ' + a.why : ''))];
+  a.opts.forEach((o, i) => { const [h, d] = head(o), b = make('button', 'opt' + (wait ? '' : ' ro')); b.type = 'button'; b.setAttribute('aria-pressed', String(picks.has(i))); b.append(make('b', '', h)); if (d) b.append(make('span', '', d)); if (wait) b.onclick = () => { picks.has(i) ? picks.delete(i) : picks.add(i); b.setAttribute('aria-pressed', String(picks.has(i))); }; else b.disabled = true; box.append(b); }); out.push(box);
+  if (a.noted && a.state === 'ok') out.push(make('p', 'lead', a.noted + '.'));
+  if (a.why && a.state === 'ok') out.push(make('p', 'lead', a.why)); if (wait){ const l = make('label', '', 'Комментарий, если нужен'), w = make('textarea'); l.htmlFor = 'why'; w.id = 'why'; w.maxLength = 500; w.value = drafts.get('w' + id) || ''; w.oninput = () => drafts.set('w' + id, w.value); out.push(l, w); }
+  $('body').replaceChildren(...out); return {picks, why: () => $('why') ? $('why').value.trim() : ''};
+}
+function openSheet(id){
+  const t = tasks.get(id); if (!t) return;
+  openId = id; $('what').textContent = t.text; $('acts').textContent = ''; $('body').textContent = ''; const a = t.ask && t.ask.opts && t.status !== 'done' ? t.ask : null, form = a ? answer(t, id) : null;
+  const add = (label, cls, fn) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label;
+    b.onclick = () => { $('sheet').close(); fn(); }; $('acts').append(b);
+  };
+  const s = t.status || 'todo';
+  const to = [[YU, 'y', 'Берёт Юля', 'Передать Юле'], [SE, 's', 'Берёт Сережа', 'Передать Сереже'], [CL, 'c wide', 'Отдать Claude', 'Отдать Claude']];
+  const send = state => { const picks = [...form.picks].sort((x, y) => x - y), why = form.why(); if (state === 'ok' && !picks.length || state === 'back' && !why) { say2(state === 'ok' ? 'Отметь хотя бы один вариант.' : 'Напиши, что поменять.'); return; } drafts.delete('w' + id); $('sheet').close(); change(id, {owner: a.by, ask: {...a, noted: '', state, picks: state === 'ok' ? picks : [], why, at: Date.now()}}); };
+  const say2 = x => { const p = $('body').querySelector('.lead'); p.textContent = x; p.scrollIntoView({block: 'nearest'}); }, stay = (label, cls, fn) => { const b = make('button', cls, label); b.type = 'button'; b.onclick = fn; $('acts').append(b); };
+  if (a && a.state === 'wait'){ stay('Согласовать', 'ok', () => send('ok')); stay('Поменять', 'wide', () => send('back')); }
+  if (a && a.state === 'ok') stay('Скопировать варианты', 'ok', async e => { const b = e.currentTarget, x = a.picks.map(i => '• ' + a.opts[i]).join('\n'); try { await navigator.clipboard.writeText(x); b.textContent = 'Скопировано'; } catch (q) { const w = make('textarea', 'big'); w.value = x; $('body').append(w); w.select(); } });
+  if (s !== 'done') stay(a ? 'Изменить варианты' : 'Предложить варианты', 'wide', () => propose(id));
+  if (s === 'doing' && !(a && a.state === 'wait')) add('Готово', a ? 'wide' : 'ok', () => move(id, 'done', t.owner));
+  if (s !== 'done') to.filter(p => s === 'todo' || p[0] !== t.owner).forEach(p => add(p[s === 'todo' ? 2 : 3], p[1], () => move(id, 'doing', p[0])));
+  if (s === 'doing') add('Вернуть в свободные', 'wide', () => move(id, 'todo', ''));
+  if (s === 'done') add('Ещё не готово', 'wide', () => move(id, 'doing', t.owner || SE));
+  add('Снять с доски', 'wide', () => take([id], 'Дело снято'));
+  chat(id); if (!$('sheet').open) $('sheet').showModal(); const ol = $('talk').querySelector('ol'); ol.scrollTop = ol.scrollHeight; $('sheet').scrollTop = 0;
+}
+$('sheet').addEventListener('close', () => { openId = null; talkFor = null; $('talk').textContent = ''; render(); });
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').close(); });
+
+/* Комментарии. Каждый лежит отдельной записью, поэтому двое могут писать одновременно */
+let talk = new Map(), me = '', seen = {}, talkFor = null;
+try { me = localStorage.getItem('doska-me') || ''; seen = JSON.parse(localStorage.getItem('doska-seen') || '{}'); } catch (e) {}
+const news = id => { const c = talk.get(id) || []; return me ? c.filter(x => x.who !== me && x.at > (seen[id] || 0)).length : 0; };
+const read = id => { const c = talk.get(id) || [], at = c.length ? c[c.length - 1].at : 0; if (at > (seen[id] || 0)){ seen[id] = at; try { localStorage.setItem('doska-seen', JSON.stringify(seen)); } catch (e) {} } };
+const clock = at => { const d = new Date(at), n = new Date(), hm = d.toLocaleTimeString('ru', {hour: '2-digit', minute: '2-digit'}); return d.toDateString() === n.toDateString() ? hm : d.toLocaleDateString('ru', {day: 'numeric', month: 'short'}) + ', ' + hm; };
+function lines(){
+  const ol = $('talk').querySelector('ol'); if (!ol || !talkFor) return; const c = talk.get(talkFor) || [], low = ol.scrollHeight - ol.scrollTop - ol.clientHeight < 40;
+  ol.hidden = !c.length; ol.replaceChildren(...c.map(x => { const li = make('li', x.who === YU ? 'y' : x.who === SE ? 's' : 'c'), h = make('small', '', x.who + (x.wait ? ', сохраняю…' : ', ' + clock(x.at)));
+    if (x.who === me && !x.wait){ const d = make('button', '', 'Убрать'); d.type = 'button'; d.onclick = async () => { d.disabled = true; try { await db.doc('comments/' + x.id).delete(); } catch (e) { d.disabled = false; oops(); } }; h.append(d); } li.append(h, String(x.text || '')); return li; })); if (low) ol.scrollTop = ol.scrollHeight; read(talkFor); }
+const oops = () => { const p = $('talk').querySelector('.err'); if (p) p.textContent = 'Не сохранилось. Текст на месте, проверь интернет и попробуй ещё раз.'; };
+function chat(id){
+  talkFor = id; const box = $('talk'), l = make('label', '', 'Комментарии'), a = make('textarea'), by = make('div', 'by'), err = make('p', 'err'); err.setAttribute('role', 'status'); a.id = 'cm'; l.htmlFor = 'cm'; a.maxLength = 600; a.placeholder = 'Написать комментарий'; a.value = drafts.get('c' + id) || ''; a.oninput = () => { drafts.set('c' + id, a.value); err.textContent = ''; };
+  const pick = [[YU, 'y', 'Я Юля'], [SE, 's', 'Я Сережа']].map(([n, c, t]) => { const b = make('button', c, t); b.type = 'button'; b.onclick = () => { me = n; try { localStorage.setItem('doska-me', n); } catch (e) {} mark(); lines(); err.textContent = ''; }; return b; }), mark = () => pick.forEach((b, i) => { const on = me === (i ? SE : YU); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  const go = make('button', 'send', 'Отправить'); go.type = 'button'; go.onclick = async () => { const text = a.value.trim(); if (!text) return a.focus(); if (!me) { err.textContent = 'Выбери один раз, кто пишет: Юля или Сережа. Дальше доска запомнит.'; return; } if (!db) return oops();
+    const c = {task: id, who: me, text, at: Date.now()}, cid = 'c' + c.at.toString(36) + Math.random().toString(36).slice(2, 8); go.disabled = true; try { await db.doc('comments/' + cid).set(c); if (drafts.get('c' + id) === undefined || drafts.get('c' + id).trim() === text){ drafts.delete('c' + id); a.value = ''; } err.textContent = ''; } catch (e) { oops(); } go.disabled = false; };
+  by.append(...pick, go); mark(); box.replaceChildren(l, make('ol'), a, by, err); lines(); const ol = box.querySelector('ol'); requestAnimationFrame(() => { ol.scrollTop = ol.scrollHeight; }); }
+
+/* Перетаскивание: мышью сразу, пальцем после короткого удержания */
+let skipClick = false;
+$('board').addEventListener('click', e => {
+  if (skipClick) { skipClick = false; return; }
+  const n = e.target.closest('.note'); if (n) openSheet(n.dataset.id);
+});
+$('board').addEventListener('contextmenu', e => { if (e.target.closest('.note')) e.preventDefault(); });
+$('board').addEventListener('pointerdown', e => {
+  skipClick = false;
+  const n = e.target.closest('.note');
+  if (!n || e.button || drag || !db) return;
+  drag = {n, id: n.dataset.id, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, pid: e.pointerId, on: false, touch: e.pointerType !== 'mouse'};
+  if (drag.touch) drag.timer = setTimeout(lift, 260);
+});
+function lift(){
+  if (!drag) return;
+  const r = drag.n.getBoundingClientRect();
+  drag.on = true; drag.dx = drag.sx - r.left; drag.dy = drag.sy - r.top;
+  const g = drag.g = drag.n.cloneNode(true);
+  g.classList.add('ghost'); g.style.width = drag.n.offsetWidth + 'px';
+  document.body.append(g); drag.n.classList.add('lifted');
+  place(); requestAnimationFrame(edge);
+}
+function place(){
+  drag.g.style.left = drag.x - drag.dx + 'px'; drag.g.style.top = drag.y - drag.dy + 'px';
+  const el = document.elementFromPoint(drag.x, drag.y);
+  drag.z = el && el.closest('.zone');
+  const tb = el && el.closest('#tabs button'); if (tb && tb.dataset.t !== tab) setTab(tb.dataset.t);
+  zones.forEach(z => z.classList.toggle('over', z === drag.z));
+}
+function edge(){
+  if (!drag || !drag.on) return;
+  const d = drag.y < 70 ? -9 : drag.y > innerHeight - 70 ? 9 : 0;
+  if (d) { scrollBy(0, d); place(); }
+  requestAnimationFrame(edge);
+}
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  drag.x = e.clientX; drag.y = e.clientY;
+  const far = Math.hypot(drag.x - drag.sx, drag.y - drag.sy) > 8;
+  if (drag.on) place();
+  else if (far && drag.touch) stop(false);
+  else if (far) { lift(); }
+});
+function stop(drop){
+  if (!drag) return;
+  const d = drag; clearTimeout(d.timer); drag = null;
+  if (!d.on) return;
+  skipClick = true; setTimeout(() => { skipClick = false; }, 60);
+  const at = d.g.getBoundingClientRect(); d.g.remove(); d.n.classList.remove('lifted'); zones.forEach(z => z.classList.remove('over'));
+  if (drop && d.z) from.set(d.id, at), move(d.id, d.z.dataset.s, d.z.dataset.o);
+  if (pending) render();
+  from.clear();
+}
+addEventListener('pointerup', e => { if (drag && e.pointerId === drag.pid) stop(true); });
+addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.pid) stop(false); });
+document.addEventListener('touchmove', e => { if (drag && drag.on) e.preventDefault(); }, {passive: false});
+
+/* Недописанное дело переживает обновление страницы */
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({draft: $('text').value, tab}));
+if (hot && hot.ready) hot.ready(d => { if (d && d.tab) setTab(d.tab); if (d && d.draft && !$('text').value) $('text').value = d.draft; });
+
+/* Облик выбирает каждый для себя, дела общие */
+const SKINS = {marker: '#cdd3d4', school: '#d8d2c6', term: '#020804', neon: '#04090f'};
+const bg = $('bg'), pen = bg.getContext('2d');
+let skin, beat = 0, drops = [];
+function setSkin(name, save){
+  skin = SKINS[name] ? name : 'marker';
+  document.documentElement.dataset.skin = skin;
+  document.querySelectorAll('#skins button[data-k]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === skin)));
+  if (save) try { localStorage.setItem('doska-skin', skin); } catch (e) {}
+  paint();
+}
+function paint(){
+  clearInterval(beat); beat = 0;
+  const k = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+  bg.width = w * k; bg.height = h * k; pen.setTransform(k, 0, 0, k, 0, 0);
+  if (skin === 'term'){
+    drops = Array.from({length: Math.ceil(w / 20)}, (_, i) => ({x: i * 20, y: (hash('c' + i) % 97) / 97 * h * 1.6 - h * .3}));
+    pen.font = '15px "PT Mono", monospace';
+    for (let i = 0; i < 34; i++) rain(h);
+    if (!calm.matches) beat = setInterval(() => { if (!document.hidden) rain(h); }, 95);
+  }
+  if (skin === 'neon') city(w, h);
+}
+const GLYPHS = 'ДОМЖЦШЯЭЮФ0123456789<>/=+*';
+function rain(h){
+  pen.fillStyle = 'rgba(2,8,4,.09)'; pen.fillRect(0, 0, bg.width, bg.height);
+  drops.forEach(d => {
+    pen.fillStyle = '#2bbf66'; pen.fillText(GLYPHS[Math.random() * GLYPHS.length | 0], d.x, d.y);
+    d.y += 18; if (d.y > h && Math.random() > .95) d.y = -20;
+  });
+}
+/* Поверх 3D-города живёт воздух: голограмма, летающие огни и дождь */
+const holo = new Image();
+function city(w, h){
+  if (!holo.src) holo.src = 'holo.webp';
+  const big = w > 819, r = Math.random, tall = h * (big ? .62 : .5), broad = tall * 300 / 420;
+  const wet = Array.from({length: big ? 170 : 80}, () => ({x: r() * w * 1.2, y: r() * h, z: .3 + r() * .7}));
+  // огни уходят вглубь улицы: у точки схода мелкие, у камеры крупные
+  const ships = Array.from({length: big ? 7 : 5}, (_, i) => ({p: r(), v: .0011 + r() * .0014, a: (i % 2 ? 1 : -1) * (.1 + r() * .32), b: -.12 - r() * .3, in: i % 2}));
+  const lamp = (x, y, s, c) => { const g = pen.createRadialGradient(x, y, 0, x, y, s); g.addColorStop(0, '#fff'); g.addColorStop(.16, c); g.addColorStop(1, 'transparent'); pen.fillStyle = g; pen.fillRect(x - s, y - s, s * 2, s * 2); };
+  let t = 0;
+  const frame = () => {
+    t++; pen.clearRect(0, 0, w, h); pen.globalCompositeOperation = 'lighter';
+    if (holo.complete && holo.naturalWidth){
+      const f = (t >> 1) % 24, hx = w * (big ? .565 : .56) - broad / 2 + Math.sin(t * .008) * w * .035, hy = h * (big ? -.04 : .44) + Math.sin(t * .013) * h * .02, bad = t % 211 < 7;
+      pen.globalAlpha = bad ? .4 : .78 + .08 * Math.sin(t * .7);
+      if (bad) for (let q = 0; q < 14; q++) pen.drawImage(holo, f % 6 * 300, (f / 6 | 0) * 420 + q * 30, 300, 30, hx + (r() - .5) * 26, hy + tall * q / 14, broad, tall / 14 + 1);
+      else pen.drawImage(holo, f % 6 * 300, (f / 6 | 0) * 420, 300, 420, hx, hy, broad, tall);
+      pen.globalAlpha = 1;
+    }
+    ships.forEach(a => { a.p += a.v; if (a.p > 1) a.p = 0; const d = a.in ? 1 - a.p : a.p, z = .06 + d * d * 1.5, x = w * .5 + a.a * w * z * 1.6, y = h * .46 + a.b * h * z * 1.5, s = 3 + 15 * z; pen.globalAlpha = Math.min(1, a.p * 8, (1 - a.p) * 8);
+      [-1, 1].forEach(q => lamp(x + q * 9 * z, y, s, a.in ? 'rgba(255,52,60,.75)' : 'rgba(255,205,140,.75)')); lamp(x, y + 5 * z, s * 1.5, 'rgba(40,200,255,.35)'); });
+    pen.globalAlpha = 1;
+    [[.3, .65, 'rgba(170,215,230,.13)', .8], [.65, 1.01, 'rgba(210,238,250,.26)', 1.2]].forEach(([a, b, col, lw]) => {
+      pen.strokeStyle = col; pen.lineWidth = lw; pen.beginPath();
+      wet.forEach(d => { if (d.z < a || d.z >= b) return; d.y += 34 * d.z; d.x -= 3.6 * d.z; if (d.y > h){ d.y = -30; d.x = r() * w * 1.2; } pen.moveTo(d.x, d.y); pen.lineTo(d.x + 3.2 * d.z, d.y - 30 * d.z); });
+      pen.stroke();
+    });
+    pen.globalCompositeOperation = 'source-over';
+  };
+  frame(); if (calm.matches) holo.onload = frame; else beat = setInterval(() => { if (!document.hidden) frame(); }, 42);
+}
+let wide = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== wide){ wide = innerWidth; paint(); } });
+$('skins').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.k) setSkin(b.dataset.k, true); });
+let kept = ''; try { kept = localStorage.getItem('doska-skin'); } catch (e) {}
+setSkin(kept);
+
+render();
+const slow = setTimeout(() => { if (!loaded) say('Доска долго открывается. Проверь интернет и обнови страницу.'); }, 10000);
+(async () => {
+  const d = window.claude && window.claude.use ? await window.claude.use('db') : null;
+  if (!d){ clearTimeout(slow); loaded = true; render(); say('Чтобы увидеть общие дела, войди на доску.'); return; }
+  db = d;
+  const fail = () => { clearTimeout(slow); say('Не получилось загрузить дела. Обнови страницу.'); };
+  try {
+    db.collection('tasks').onSnapshot(snap => {
+      clearTimeout(slow);
+      tasks = new Map(snap.docs.map(s => [s.id, s.data()]));
+      if (!loaded) { say(''); loaded = true; }
+      render();
+    }, fail);
+    db.collection('comments').onSnapshot(snap => {
+      const m = new Map(); snap.docs.map(s => ({...s.data(), id: s.id})).filter(c => c && c.task).sort((a, b) => a.at - b.at).forEach(c => { if (!m.has(c.task)) m.set(c.task, []); m.get(c.task).push(c); });
+      talk = m; lines(); render();
+    }, () => {});
+  } catch (e) { fail(); }
+})();
+</script>
+</body>
+</html>

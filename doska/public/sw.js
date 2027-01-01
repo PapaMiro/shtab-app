@@ -1,0 +1,4 @@
+/* Уведомления. Сами дела здесь не хранятся */
+self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+self.addEventListener('push', e => { let d = {}; try { d = e.data.json(); } catch {} e.waitUntil(self.registration.showNotification(d.title || 'Доска дома', {body: d.body || 'Есть новое', tag: d.tag, icon: '/icon-180.png', badge: '/icon-180.png', lang: 'ru', data: {task: d.task || ''}})); });
+self.addEventListener('notificationclick', e => { e.notification.close(); const t = e.notification.data && e.notification.data.task; e.waitUntil(clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => { if (l.length){ l[0].postMessage({task: t}); return l[0].focus(); } return clients.openWindow('/' + (t ? '?delo=' + encodeURIComponent(t) : '')); })); });
